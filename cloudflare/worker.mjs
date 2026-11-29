@@ -18,7 +18,8 @@ export async function dispatch(env, scheduledTime, cron) {
     "https://api.github.com/repos/" +
     repository +
     "/actions/workflows/update_dashboard.yml/dispatches";
-  const isMarketClose = cron === "37 8 * * *";
+  const utcHour = new Date(scheduledTime).getUTCHours();
+  const isMarketClose = cron === "37 8 * * *" || utcHour === 8;
   const trigger_source = isMarketClose ? "benchmark" : "cloudflare";
 
   // workerd fetch() does NOT support redirect: "error"; always use "manual" and verify HTTP 204
