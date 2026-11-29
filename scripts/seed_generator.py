@@ -47,6 +47,7 @@ def build_demo_market() -> dict:
         "国防军工": (3.7, 58.5, 1.50),
     }
     crowding = {}
+    prev_crowding = {}
     for code, name in SW_L1_CODES.items():
         share, pct, r5 = preset.get(name, (1.5, 45.0, 0.0))
         crowding[name] = {
@@ -55,12 +56,24 @@ def build_demo_market() -> dict:
             "crowding_percentile_3y": pct,
             "ret_5d_pct": r5,
         }
+        prev_crowding[name] = {
+            "code": code + ".SI",
+            "turnover_share_pct": round(max(0.2, share * 0.94), 2),
+            "crowding_percentile_3y": round(max(5.0, pct - 4.5), 1),
+            "ret_5d_pct": round(r5 - 0.6, 2),
+        }
     return {
         "as_of": "2026-11-27",
+        "hs300_as_of": "2026-11-27",
+        "sw_crowding_as_of": "2026-11-27",
         "source_note": "申万一级行业日度成交额占比近3年分位 & 沪深300日线（演示初始基线，Actions运行后自动刷新实盘）",
         "hs300_latest": 4018.6,
         "hs300_history": hs300,
         "sw_crowding": crowding,
+        "sw_crowding_history": {
+            "2026-11-20": prev_crowding,
+            "2026-11-27": crowding,
+        },
     }
 
 

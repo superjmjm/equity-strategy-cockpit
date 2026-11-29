@@ -192,16 +192,43 @@ const App = (() => {
     renderStocksTab();
   }
 
+  function weekMarketContext(wk) {
+    if (wk && wk.market_context) return wk.market_context;
+    const mb = state.snapshot?.market_benchmark || {};
+    return {
+      hs300_close: mb.hs300_latest ?? null,
+      hs300_as_of: mb.hs300_as_of ?? null,
+      hs300_lagging: false,
+      sw_crowding_as_of: mb.sw_crowding_as_of ?? mb.as_of ?? null,
+      sw_crowding_lagging: false,
+      sw_crowding_available: Boolean(mb.sw_crowding_as_of ?? mb.as_of)
+    };
+  }
+
+  function formatHs300Label(mc) {
+    if (typeof mc.hs300_close !== "number") return "暂无当时数据";
+    const datePart = mc.hs300_as_of
+      ? ` (截至 ${mc.hs300_as_of}${mc.hs300_lagging ? "，早于当周" : ""})`
+      : "";
+    return `${mc.hs300_close}${datePart}`;
+  }
+
+  function formatSwCrowdingDateLabel(mc) {
+    if (!mc.sw_crowding_as_of) return "暂无当时数据";
+    return `截至 ${mc.sw_crowding_as_of}${mc.sw_crowding_lagging ? " (早于当周)" : ""}`;
+  }
+
   /* ==================== TAB 1 RENDER ==================== */
   function renderMacroTab() {
     const wk = weekData();
     if (!wk) return;
 
     const syn = wk.synthesis || {};
+    const mc = weekMarketContext(wk);
     document.getElementById("clash-summary-banner").innerHTML = `
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
         <span class="pill tone-info">买方首席周度交锋提炼</span>
-        <span style="font-size:12px;color:var(--muted);">覆盖当周 ${wk.report_count} 篇策略报告 · 沪深300基准 <strong class="mono">${esc(state.snapshot.market_benchmark?.hs300_latest ?? "—")}</strong></span>
+        <span style="font-size:12px;color:var(--muted);">覆盖当周 ${wk.report_count} 篇策略报告 · 沪深300 <strong class="mono">${esc(formatHs300Label(mc))}</strong> · 申万拥挤度 <strong class="mono">${esc(formatSwCrowdingDateLabel(mc))}</strong></span>
       </div>
       <div>${esc(syn.executive_clash_summary || "")}</div>
     `;
@@ -342,9 +369,14 @@ const App = (() => {
     if (!state.selectedSectorId || !list.some((x) => x.id === state.selectedSectorId)) {
       state.selectedSectorId = list[0]?.id || null;
     }
-    const mb = state.snapshot.market_benchmark || {};
-    document.getElementById("market-asof-note").textContent =
-      `${mb.source_note || ""} · 行情基准日：${mb.as_of || "—"}`;
+    const mc = weekMarketContext(wk);
+    const swNote = mc.sw_crowding_as_of
+      ? `申万行业拥挤度：截至 ${mc.sw_crowding_as_of}${mc.sw_crowding_lagging ? "（早于当周，仅使用截至该周已公布数据）" : ""}`
+      : "申万行业拥挤度：所选周暂无当时已公布数据（已留空，避免混入后续日期）";
+    const hsNote = typeof mc.hs300_close === "number"
+      ? `沪深300日线：${formatHs300Label(mc)}`
+      : "沪深300日线：所选周暂无数据";
+    document.getElementById("market-asof-note").textContent = `${hsNote} · ${swNote}`;
 
     renderSectorQuadrant();
     renderSectorInspector();
@@ -435,10 +467,17 @@ const App = (() => {
       return;
     }
 
+    const mc = weekMarketContext(wk);
     const cons = state.pool === "core" ? sec.consensus_core : sec.consensus_all;
     const delt = state.pool === "core" ? sec.delta_core : sec.delta_all;
     const inCart = state.cart.includes(sec.id);
-    const crowdTone = sec.crowding_pct >= 75 ? "tone-warn" : sec.crowding_pct <= 35 ? "tone-info" : "";
+    const hasCrowd = typeof sec.crowding_pct === "number";
+    const crowdTone = !hasCrowd ? "" : sec.crowding_pct >= 75 ? "tone-warn" : sec.crowding_pct <= 35 ? "tone-info" : "";
+    const crowdAsOf = sec.crowding_as_of || mc.sw_crowding_as_of;
+    const crowdLabel = hasCrowd
+      ? `二级市场成交拥挤度校验${crowdAsOf ? `（截至 ${crowdAsOf}${mc.sw_crowding_lagging ? "，早于当周" : ""}）` : ""}`
+      : "二级市场成交拥挤度校验";
+    const crowdText = hasCrowd && sec.crowding_status ? sec.crowding_status : "暂无当时已公布数据";
 
     box.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -458,8 +497,8 @@ const App = (() => {
         </div>
 
         <div class="pill ${crowdTone}" style="justify-content:space-between;padding:8px 10px;">
-          <span>二级市场成交拥挤度校验</span>
-          <strong class="mono">${esc(sec.crowding_status)}</strong>
+          <span>${esc(crowdLabel)}</span>
+          <strong class="mono">${esc(crowdText)}</strong>
         </div>
 
         <div class="subcard">
@@ -489,15 +528,19 @@ const App = (() => {
         const cons = state.pool === "core" ? sec.consensus_core : sec.consensus_all;
         const delt = state.pool === "core" ? sec.delta_core : sec.delta_all;
         const isSel = sec.id === state.selectedSectorId;
-        const retCls = sec.ret_5d_pct >= 0 ? "color:var(--bull);" : "color:var(--bear);";
+        const hasCrowd = typeof sec.crowding_pct === "number" && typeof sec.turnover_share_pct === "number";
+        const hasRet = typeof sec.ret_5d_pct === "number";
+        const crowdCell = hasCrowd ? `${sec.turnover_share_pct}% (${sec.crowding_pct}%分位)` : "—";
+        const retCls = !hasRet ? "color:var(--muted);" : sec.ret_5d_pct >= 0 ? "color:var(--bull);" : "color:var(--bear);";
+        const retCell = hasRet ? `${sec.ret_5d_pct >= 0 ? "+" : ""}${sec.ret_5d_pct}%` : "—";
         return `
           <tr class="clickable-row ${isSel ? "selected-row" : ""}" onclick="App.selectSector('${sec.id}')">
             <td><strong>${esc(sec.sw_name)}</strong></td>
             <td>${(sec.raw_themes || []).map((t) => `<span class="pill" style="margin:1px 3px 1px 0;">${esc(t)}</span>`).join("")}</td>
             <td class="mono"><strong>${cons}%</strong></td>
             <td class="mono" style="color:var(${delt >= 0 ? "--bull" : "--bear"});font-weight:600;">${delt >= 0 ? "+" + delt : delt}家</td>
-            <td class="mono">${sec.turnover_share_pct}% (${sec.crowding_pct}%分位)</td>
-            <td class="mono" style="${retCls}">${sec.ret_5d_pct >= 0 ? "+" : ""}${sec.ret_5d_pct}%</td>
+            <td class="mono" ${hasCrowd ? "" : 'style="color:var(--muted);"'}>${esc(crowdCell)}</td>
+            <td class="mono" style="${retCls}">${esc(retCell)}</td>
             <td><span class="pill tone-${sec.quadrant_tone}">${esc(sec.quadrant)}</span></td>
             <td style="text-align:right;">
               <button class="link-btn" onclick="event.stopPropagation();App.openSource('${sec.id}')">溯源</button>
@@ -628,9 +671,15 @@ const App = (() => {
       else if (pt.score === 0) fill = "var(--warn)";
       else if (pt.score === -1) fill = "var(--bear)";
 
+      const hsTip = typeof pt.hs300_close === "number"
+        ? ` · 沪深300 ${pt.hs300_close}${pt.hs300_date ? ` (${pt.hs300_date})` : ""}`
+        : "";
       barsHtml += `
-        <rect x="${cx - bw / 2}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${fill}" fill-opacity="${idx === traj.length - 1 ? "0.88" : "0.45"}" />
-        <text x="${cx}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="12">${esc(pt.week)}</text>
+        <g>
+          <title>${esc(pt.week)} (${esc(pt.week_mon || "")}) · ${esc(pt.stance_label || "")}${esc(hsTip)}</title>
+          <rect x="${cx - bw / 2}" y="${by}" width="${bw}" height="${bh}" rx="3" fill="${fill}" fill-opacity="${idx === traj.length - 1 ? "0.88" : "0.45"}" />
+          <text x="${cx}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="12">${esc(pt.week)}</text>
+        </g>
       `;
 
       if (typeof pt.hs300_close === "number") {
@@ -660,6 +709,13 @@ const App = (() => {
     document.getElementById("src-title").textContent = `《${item.report_title}》`;
     document.getElementById("src-meta").textContent = `发布日期：${item.report_date} · 信号类型：${item.type}`;
 
+    const trajNote = document.getElementById("src-trajectory-note");
+    if (trajNote) {
+      const hsAsOf = state.snapshot?.market_benchmark?.hs300_as_of;
+      trajNote.textContent = hsAsOf
+        ? `柱=定调档位 · 折线=沪深300（截至 ${hsAsOf}）`
+        : "柱=定调档位 · 折线=沪深300";
+    }
     document.getElementById("src-trajectory-wrap").innerHTML = renderTrajectorySvg(prof);
 
     const sc = item.schema || {};

@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from engine.reader import synthesize_weekly
 from scripts.report_scope import CORE_BROKERS, ROLE_PRIORITY, covered_broker, infer_week_mon, is_core_broker, series_role_for
 from scripts.store import (
     DEMO_SEED_PATH,
@@ -107,20 +106,74 @@ def report_priority(r: dict, has_vote: bool = True) -> tuple:
     )
 
 
+def market_feed_dates(market_data: dict) -> tuple[str | None, float | None, str | None]:
+    """Return (hs300_as_of, hs300_latest, sw_crowding_as_of) independently for the two market feeds."""
+    hs_hist = sorted(
+        (pt for pt in (market_data.get("hs300_history") or []) if isinstance(pt, dict) and pt.get("date")),
+        key=lambda x: x["date"],
+    )
+    hs_as_of = market_data.get("hs300_as_of") or (hs_hist[-1]["date"] if hs_hist else None)
+    hs_latest = market_data.get("hs300_latest")
+    if hs_latest is None and hs_hist:
+        hs_latest = hs_hist[-1].get("close")
+
+    sw_as_of = market_data.get("sw_crowding_as_of") or market_data.get("as_of")
+    if not sw_as_of and isinstance(market_data.get("sw_crowding_history"), dict) and market_data["sw_crowding_history"]:
+        sw_as_of = max(market_data["sw_crowding_history"].keys())
+    return hs_as_of, hs_latest, sw_as_of
+
+
+def resolve_hs300_for_week(hs300_history: list[dict], target_week: str) -> tuple[float | None, str | None]:
+    """Return latest HS300 (close, date) published on or before target_week's Sunday (zero lookahead)."""
+    week_sun = (date.fromisoformat(target_week) + timedelta(days=6)).isoformat()
+    hs_sorted = sorted(
+        (pt for pt in (hs300_history or []) if isinstance(pt, dict) and pt.get("date")),
+        key=lambda x: x["date"],
+    )
+    best_close = None
+    best_date = None
+    for pt in hs_sorted:
+        d_str = pt["date"]
+        if d_str <= week_sun:
+            best_close = pt.get("close")
+            best_date = d_str
+        else:
+            break
+    return best_close, best_date
+
+
+def _sw_crowding_snapshots(market_data: dict) -> dict[str, dict]:
+    snaps: dict[str, dict] = {}
+    raw_hist = market_data.get("sw_crowding_history")
+    if isinstance(raw_hist, dict):
+        for d_str, sec_map in raw_hist.items():
+            if isinstance(d_str, str) and d_str and isinstance(sec_map, dict) and sec_map:
+                snaps[d_str] = sec_map
+    latest_as_of = market_data.get("sw_crowding_as_of") or market_data.get("as_of")
+    latest_map = market_data.get("sw_crowding")
+    if isinstance(latest_as_of, str) and latest_as_of and isinstance(latest_map, dict) and latest_map:
+        snaps.setdefault(latest_as_of, latest_map)
+    return snaps
+
+
+def resolve_sw_crowding_for_week(market_data: dict, target_week: str) -> tuple[dict, str | None]:
+    """Return latest Shenwan crowding map and date published on or before target_week's Sunday.
+
+    Never returns future data (> week_sun); returns ({}, None) when no published snapshot exists.
+    """
+    week_sun = (date.fromisoformat(target_week) + timedelta(days=6)).isoformat()
+    snaps = _sw_crowding_snapshots(market_data)
+    eligible = sorted(d_str for d_str in snaps if d_str <= week_sun)
+    if not eligible:
+        return {}, None
+    chosen = eligible[-1]
+    return snaps[chosen], chosen
+
+
 def compute_broker_profiles(reports: list[dict], all_weeks: list[str], hs300_history: list[dict]) -> dict[str, dict]:
     """Compute objective persona tag & 12-week stance trajectory overlaid with HS300 close."""
     recent_weeks = all_weeks[-12:]
-    hs_sorted = sorted(hs300_history, key=lambda x: x["date"])
-
-    def hs_for_week(mon_str: str) -> float | None:
-        sun_str = (date.fromisoformat(mon_str) + timedelta(days=6)).isoformat()
-        val = None
-        for pt in hs_sorted:
-            if pt["date"] <= sun_str:
-                val = pt["close"]
-            else:
-                break
-        return val
+    hs_by_week = {w: resolve_hs300_for_week(hs300_history, w) for w in recent_weeks}
 
     # Best stance per (broker, week)
     stance_by_bw: dict[tuple[str, str], dict] = {}
@@ -149,7 +202,7 @@ def compute_broker_profiles(reports: list[dict], all_weeks: list[str], hs300_his
         traj = []
         for w in recent_weeks:
             entry = stance_by_bw.get((b, w))
-            hs_val = hs_for_week(w)
+            hs_val, hs_date = hs_by_week[w]
             if entry:
                 tier = entry["stance"]["stance_tier"]
                 meta = STANCE_META[tier]
@@ -162,6 +215,7 @@ def compute_broker_profiles(reports: list[dict], all_weeks: list[str], hs300_his
                     "score": meta["score"],
                     "bar_pct": meta["bar_pct"],
                     "hs300_close": hs_val,
+                    "hs300_date": hs_date,
                 })
             else:
                 traj.append({
@@ -172,6 +226,7 @@ def compute_broker_profiles(reports: list[dict], all_weeks: list[str], hs300_his
                     "score": None,
                     "bar_pct": 0,
                     "hs300_close": hs_val,
+                    "hs300_date": hs_date,
                 })
 
         mean_s = sum(scores) / len(scores) if scores else 0.5
@@ -418,7 +473,8 @@ def aggregate_week_view(
     active_brokers_core = {b for b in active_brokers_all if is_core_broker(b)}
     denom_all = max(len(active_brokers_all), 1)
     denom_core = max(len(active_brokers_core), 1)
-    sw_crowding_map = market_data.get("sw_crowding", {})
+    week_hs300_close, week_hs300_as_of = resolve_hs300_for_week(market_data.get("hs300_history") or [], target_week)
+    sw_crowding_map, sw_crowding_as_of = resolve_sw_crowding_for_week(market_data, target_week)
 
     all_mentioned_sw = sorted(set(curr_ow.keys()) | set(curr_caut.keys()))
     sector_matrix = []
@@ -452,14 +508,24 @@ def aggregate_week_view(
             item[1][1]["raw_theme_phrase"] for item in ow_entries + caut_entries if item[1][1].get("raw_theme_phrase")
         ))[:6]
 
-        crowd_info = sw_crowding_map.get(sw, {"turnover_share_pct": 2.0, "crowding_percentile_3y": 50.0, "ret_5d_pct": 0.0})
-        cpct = crowd_info["crowding_percentile_3y"]
-        if cpct >= 75:
-            crowd_label = f"成交占比 {cpct}% 分位 · 偏拥挤预警"
-        elif cpct <= 35:
-            crowd_label = f"成交占比 {cpct}% 分位 · 低位筹码干净"
+        crowd_info = sw_crowding_map.get(sw) if sw_crowding_as_of else None
+        cpct = crowd_info.get("crowding_percentile_3y") if isinstance(crowd_info, dict) else None
+        if isinstance(cpct, (int, float)):
+            turnover_share = crowd_info.get("turnover_share_pct")
+            ret_5d = crowd_info.get("ret_5d_pct")
+            if cpct >= 75:
+                crowd_label = f"成交占比 {cpct}% 分位 · 偏拥挤预警"
+            elif cpct <= 35:
+                crowd_label = f"成交占比 {cpct}% 分位 · 低位筹码干净"
+            else:
+                crowd_label = f"成交占比 {cpct}% 分位 · 适中健康"
+            sec_crowding_as_of = sw_crowding_as_of
         else:
-            crowd_label = f"成交占比 {cpct}% 分位 · 适中健康"
+            cpct = None
+            turnover_share = None
+            ret_5d = None
+            crowd_label = None
+            sec_crowding_as_of = None
 
         if cons_all >= 45 and delta_all >= 0:
             quad = "右上：强共识·升温主线"
@@ -499,9 +565,10 @@ def aggregate_week_view(
             "delta_all": delta_all,
             "delta_core": delta_core,
             "crowding_pct": cpct,
-            "turnover_share_pct": crowd_info["turnover_share_pct"],
-            "ret_5d_pct": crowd_info["ret_5d_pct"],
+            "turnover_share_pct": turnover_share,
+            "ret_5d_pct": ret_5d,
             "crowding_status": crowd_label,
+            "crowding_as_of": sec_crowding_as_of,
             "quadrant": quad,
             "quadrant_tone": qtone,
             "weight_radius": min(18, 9 + len(ow_brokers_all) * 2),
@@ -661,6 +728,7 @@ def aggregate_week_view(
             ],
         }
         try:
+            from engine.reader import synthesize_weekly
             synthesis, _ = synthesize_weekly(s3_input)
             if synthesis_cache is not None:
                 synthesis_cache[week_sig] = synthesis
@@ -685,6 +753,14 @@ def aggregate_week_view(
         "report_count": len(week_reports),
         "broker_count_all": len(active_brokers_all),
         "broker_count_core": len(active_brokers_core),
+        "market_context": {
+            "hs300_close": week_hs300_close,
+            "hs300_as_of": week_hs300_as_of,
+            "hs300_lagging": bool(week_hs300_as_of and week_hs300_as_of < target_week),
+            "sw_crowding_as_of": sw_crowding_as_of,
+            "sw_crowding_lagging": bool(sw_crowding_as_of and sw_crowding_as_of < target_week),
+            "sw_crowding_available": sw_crowding_as_of is not None,
+        },
         "synthesis": synthesis,
         "thermometer": thermometer,
         "marginal_shifts": shifts,
@@ -737,6 +813,8 @@ def build_full_snapshot(*, run_stage3: bool = False) -> dict:
     if not demo_mode and json.dumps(synthesis_cache, sort_keys=True) != cache_before:
         atomic_write_json(SYNTHESIS_CACHE_PATH, synthesis_cache)
 
+    hs300_as_of, hs300_latest, sw_crowding_as_of = market_feed_dates(market_data)
+
     return {
         "schema_version": "equity-cockpit-v1",
         "generated_at": datetime.now(CN).strftime("%Y-%m-%d %H:%M BJT"),
@@ -744,8 +822,10 @@ def build_full_snapshot(*, run_stage3: bool = False) -> dict:
         "total_archived_reports": len(reports),
         "core_whitelist": list(CORE_BROKERS),
         "market_benchmark": {
-            "as_of": market_data.get("as_of"),
-            "hs300_latest": market_data.get("hs300_latest"),
+            "as_of": sw_crowding_as_of,
+            "hs300_as_of": hs300_as_of,
+            "hs300_latest": hs300_latest,
+            "sw_crowding_as_of": sw_crowding_as_of,
             "source_note": market_data.get("source_note"),
         },
         "available_weeks": [week_meta(w) for w in reversed(recent_weeks)],
