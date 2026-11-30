@@ -21,6 +21,8 @@ from scripts.store import (
     MARKET_PATH,
     SYNTHESIS_CACHE_PATH,
     atomic_write_json,
+    find_previous_issue_report,
+    legacy_previous_issue_report,
     load_all_reports,
 )
 
@@ -323,31 +325,73 @@ def aggregate_week_view(
         "core": calc_thermometer("core"),
     }
 
-    # 2) Marginal Shift Radar (comparing curr_stances vs prev_stances + self_declared_shift)
+    # 2) Marginal Shift Radar (same-role cross-week prior lookup + alignment check against marginal_shift_note)
     shifts = []
     for b, (rep, st) in curr_stances.items():
         prof = profiles.get(b, {})
-        prev_pair = prev_stances.get(b)
-        prev_tier = prev_pair[1]["stance_tier"] if prev_pair else None
+        prev_rep = find_previous_issue_report(
+            b,
+            rep["report_date"],
+            reports,
+            series=rep.get("series"),
+            series_role=rep.get("series_role"),
+            week_mon=target_week,
+        )
+        prev_st = (prev_rep.get("market_stance_slot") or {}) if prev_rep else None
+        prev_tier = prev_st.get("stance_tier") if prev_st else None
         curr_tier = st["stance_tier"]
         self_shift = st.get("self_declared_shift", "unspecified")
 
+        expected_prev_id = prev_rep["report_id"] if prev_rep else None
+        if "compared_prev_report_id" in rep:
+            note_aligned = rep.get("compared_prev_report_id") == expected_prev_id
+        else:
+            legacy_prev = legacy_previous_issue_report(b, rep["report_date"], reports)
+            legacy_prev_id = legacy_prev["report_id"] if legacy_prev else None
+            note_aligned = legacy_prev_id == expected_prev_id
+
         tier_changed = prev_tier is not None and prev_tier != curr_tier
-        explicit_pivot = self_shift in ("turn_more_positive", "turn_more_cautious", "pivot_style_or_structure")
+        explicit_pivot = note_aligned and self_shift in (
+            "turn_more_positive",
+            "turn_more_cautious",
+            "pivot_style_or_structure",
+        )
         if not (tier_changed or explicit_pivot):
             continue
 
         curr_score = STANCE_META[curr_tier]["score"]
         prev_score = STANCE_META[prev_tier]["score"] if prev_tier else curr_score
-        if curr_score > prev_score or self_shift == "turn_more_positive":
+        if curr_score > prev_score or (not tier_changed and self_shift == "turn_more_positive"):
             direction = "bull"
             badge = "↑ 边际上调"
-        elif curr_score < prev_score or self_shift == "turn_more_cautious":
+        elif curr_score < prev_score or (not tier_changed and self_shift == "turn_more_cautious"):
             direction = "bear"
             badge = "⚠ 反常降温预警" if prof.get("is_perma_bull") else "↓ 边际降温"
         else:
             direction = "bull"
             badge = "↺ 结构切换"
+
+        if note_aligned and st.get("marginal_shift_note"):
+            summary = st["marginal_shift_note"]
+        elif prev_rep and prev_tier:
+            prev_brief = (
+                (prev_rep.get("report_meta") or {}).get("one_line_takeaway")
+                or (prev_st or {}).get("thesis_summary")
+                or ""
+            ).strip()
+            curr_brief = (
+                (rep.get("report_meta") or {}).get("one_line_takeaway")
+                or st.get("thesis_summary")
+                or ""
+            ).strip()
+            prev_short = STANCE_META[prev_tier]["short"]
+            curr_short = STANCE_META[curr_tier]["short"]
+            summary = (
+                f"上期（{prev_rep['report_date']}《{prev_rep['title']}》）定调{prev_short}：{prev_brief} "
+                f"本期转为{curr_short}：{curr_brief}"
+            )
+        else:
+            summary = st["thesis_summary"]
 
         shifts.append({
             "id": f"shift-{rep['report_id'][:12]}",
@@ -358,12 +402,17 @@ def aggregate_week_view(
             "to_label": STANCE_META[curr_tier]["short"],
             "direction": direction,
             "signal_badge": badge,
-            "summary": st.get("marginal_shift_note") or st["thesis_summary"],
+            "summary": summary,
             "thesis_summary": st["thesis_summary"],
             "index_target": st.get("index_target"),
             "report_id": rep["report_id"],
             "report_title": rep["title"],
             "report_date": rep["report_date"],
+            "prev_report_id": prev_rep["report_id"] if prev_rep else None,
+            "prev_report_date": prev_rep["report_date"] if prev_rep else None,
+            "prev_report_title": prev_rep["title"] if prev_rep else None,
+            "prev_series": prev_rep.get("series") if prev_rep else None,
+            "comparison_aligned": note_aligned,
             "drive_file_id": rep.get("drive_file_id"),
             "evidence": st.get("evidence", []),
             "schema_preview": {

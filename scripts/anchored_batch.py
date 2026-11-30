@@ -54,6 +54,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive-id", action="append", default=[])
     parser.add_argument("--no-vision", action="store_true", help="Disable selective chart-page vision pass")
+    parser.add_argument("--force", action="store_true", help="Re-extract matching archive IDs even if already stored")
     args = parser.parse_args()
 
     all_reports = load_all_reports()
@@ -85,11 +86,18 @@ def main() -> int:
         try:
             for filename, raw, drive_file_id in inputs:
                 rid = hashlib.sha256(raw).hexdigest()
-                if rid in known_hashes:
+                if rid in known_hashes and not args.force:
                     continue
                 try:
                     meta = establish_identity(filename, listing.get(filename))
-                    prev_ctx = previous_issue_for(meta["broker"], meta["report_date"], all_reports)
+                    prev_ctx = previous_issue_for(
+                        meta["broker"],
+                        meta["report_date"],
+                        all_reports,
+                        series=meta.get("series"),
+                        series_role=meta.get("series_role"),
+                        week_mon=meta.get("week_mon"),
+                    )
                     result = read_report(
                         raw,
                         meta,
@@ -103,9 +111,15 @@ def main() -> int:
                         report_doc["drive_file_id"] = drive_file_id
                     if filename in listing and listing[filename].get("pages"):
                         report_doc["listing_pages"] = listing[filename]["pages"]
+                    report_doc["compared_prev_report_id"] = prev_ctx["prev_report_id"] if prev_ctx else None
+                    report_doc["compared_prev_date"] = prev_ctx["prev_report_date"] if prev_ctx else None
+                    if prev_ctx:
+                        report_doc["compared_prev_series"] = prev_ctx.get("prev_series")
+                        report_doc["compared_prev_title"] = prev_ctx.get("prev_title")
                     assert report_doc["report_id"] == rid
 
                     shard_file = save_report(report_doc)
+                    all_reports = [r for r in all_reports if r.get("report_id") != rid]
                     all_reports.append(report_doc)
                     known_hashes.add(rid)
                     stance_tier = (report_doc.get("market_stance_slot") or {}).get("stance_tier", "null")
@@ -113,6 +127,7 @@ def main() -> int:
                     print(
                         f"EQUITY_EXTRACTED file={filename} shard={shard_file.relative_to(ROOT)} "
                         f"stance={stance_tier} overweights={ow_count} "
+                        f"prev={report_doc['compared_prev_date']} "
                         f"vision_pages={result['receipts'][0].get('vision_pages', [])} "
                         f"model={result['receipts'][1]['model']}"
                     )

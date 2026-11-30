@@ -277,6 +277,9 @@ const App = (() => {
           const idxStr = s.index_target
             ? `<span class="pill mono">${esc(s.index_target.index_name)} ${s.index_target.point_floor ?? ""}-${s.index_target.point_ceiling ?? ""}</span>`
             : "";
+          const prevRef = s.prev_report_date
+            ? `<div style="font-size:11px;color:var(--muted);">对照上期：<span class="mono">${esc(s.prev_report_date)}</span>《${esc(s.prev_report_title || s.prev_series || "")}》</div>`
+            : "";
           return `
             <article class="subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
               <div style="display:flex;flex-direction:column;gap:8px;">
@@ -298,6 +301,7 @@ const App = (() => {
                   ${idxStr}
                 </div>
 
+                ${prevRef}
                 <div style="font-size:12px;line-height:1.6;">${esc(s.summary)}</div>
               </div>
 

@@ -11,6 +11,7 @@ from scripts.build_snapshot import (
     resolve_sw_crowding_for_week,
 )
 from scripts.seed_generator import build_demo_market
+from scripts.store import previous_issue_for
 from scripts.update_market import SW_L1_CODES, build_sw_crowding_series, merge_market_snapshots
 
 
@@ -358,6 +359,209 @@ class TestSnapshotBuilder(unittest.TestCase):
                     self.assertIsNone(sec["crowding_pct"])
                     self.assertIsNone(sec["turnover_share_pct"])
                     self.assertIsNone(sec["ret_5d_pct"])
+
+    def test_previous_issue_for_ignores_later_flow_meso_golden_subreports(self):
+        """A flagship weekly must match the prior flagship weekly, never a later flow/meso/golden sub-report."""
+        csc_flagship_w48 = _sample_report("csc_1122", "2026-11-22", "2026-11-23")
+        csc_flagship_w48["broker"] = "中信建投证券"
+        csc_flagship_w48["series"] = "策略周思考"
+        csc_flagship_w48["title"] = "策略周思考：紧盯流动性，静待转机"
+        csc_flagship_w48["market_stance_slot"]["stance_tier"] = "defensive_cautious"
+
+        csc_flow_w48 = _sample_report("csc_1123_flow", "2026-11-23", "2026-11-23")
+        csc_flow_w48["broker"] = "中信建投证券"
+        csc_flow_w48["series"] = "流动性周观察"
+        csc_flow_w48["series_role"] = "flow"
+        csc_flow_w48["title"] = "流动性周观察11月第4期：ETF资金流入超过1800亿元"
+        csc_flow_w48["market_stance_slot"] = None
+
+        gj_golden_oct = _sample_report("gj_1030_golden", "2026-10-30", "2026-10-26")
+        gj_golden_oct["broker"] = "国金证券"
+        gj_golden_oct["series"] = "月度策略及金股"
+        gj_golden_oct["series_role"] = "golden"
+        gj_golden_oct["title"] = "十一月策略及金股"
+
+        gj_flagship_nov = _sample_report("gj_1115_flag", "2026-11-15", "2026-11-16")
+        gj_flagship_nov["broker"] = "国金证券"
+        gj_flagship_nov["series"] = "A股策略周报"
+        gj_flagship_nov["series_role"] = "flagship"
+        gj_flagship_nov["title"] = "A股策略周报：最黑暗处最光明"
+
+        reports = [csc_flagship_w48, csc_flow_w48, gj_golden_oct, gj_flagship_nov]
+
+        prev_csc = previous_issue_for(
+            "中信建投证券",
+            "2026-11-29",
+            reports,
+            series="策略周思考",
+            series_role="flagship",
+            week_mon="2026-11-30",
+        )
+        self.assertIsNotNone(prev_csc)
+        self.assertEqual(prev_csc["prev_report_id"], "csc_1122")
+        self.assertEqual(prev_csc["prev_report_date"], "2026-11-22")
+        self.assertEqual(prev_csc["prev_series"], "策略周思考")
+        self.assertEqual(prev_csc["prev_stance_tier"], "defensive_cautious")
+
+        # Golden monthly report must match prior golden monthly report, NOT intervening flagship weekly
+        prev_gj_golden = previous_issue_for(
+            "国金证券",
+            "2026-11-28",
+            reports,
+            series="月度策略及金股",
+            series_role="golden",
+            week_mon="2026-11-30",
+        )
+        self.assertIsNotNone(prev_gj_golden)
+        self.assertEqual(prev_gj_golden["prev_report_id"], "gj_1030_golden")
+        self.assertEqual(prev_gj_golden["prev_series_role"], "golden")
+
+    def test_previous_issue_for_skips_null_stance_thematic_and_same_week_reports(self):
+        """Flagship lookup must skip same-week entries and null-stance thematic briefs to keep stance continuity."""
+        cicc_w46 = _sample_report("cicc_1108", "2026-11-08", "2026-11-09")
+        cicc_w46["broker"] = "中金公司"
+        cicc_w46["series"] = "A股策略周报"
+        cicc_w46["market_stance_slot"]["stance_tier"] = "structural_bull"
+
+        cicc_msci_null = _sample_report("cicc_1112_msci", "2026-11-12", "2026-11-09")
+        cicc_msci_null["broker"] = "中金公司"
+        cicc_msci_null["series"] = "A股策略周报"
+        cicc_msci_null["title"] = "中国策略简评：MSCI中国调整"
+        cicc_msci_null["market_stance_slot"] = None
+
+        cicc_w47_mon = _sample_report("cicc_1116", "2026-11-16", "2026-11-16")
+        cicc_w47_mon["broker"] = "中金公司"
+        cicc_w47_mon["series"] = "A股策略周报"
+        cicc_w47_mon["market_stance_slot"]["stance_tier"] = "structural_bull"
+
+        reports = [cicc_w46, cicc_msci_null, cicc_w47_mon]
+
+        # On 11-16 (W47), must skip 11-12 null-stance brief and hit 11-08 stance-bearing flagship
+        prev_1116 = previous_issue_for(
+            "中金公司", "2026-11-16", reports, series="A股策略周报", series_role="flagship", week_mon="2026-11-16"
+        )
+        self.assertEqual(prev_1116["prev_report_id"], "cicc_1108")
+
+        # On 11-20 (same week W47 as 11-16), must NOT pick 11-16 as "previous week"
+        prev_1120 = previous_issue_for(
+            "中金公司", "2026-11-20", reports, series="A股策略周报", series_role="flagship", week_mon="2026-11-16"
+        )
+        self.assertEqual(prev_1120["prev_report_id"], "cicc_1108")
+
+    def test_marginal_shift_radar_blocks_polluted_note_and_false_pivot(self):
+        """When marginal_shift_note was generated against a wrong prior (flow sub-report or mismatched anchor),
+        Marginal Shift Radar must block the polluted note and refuse to invent a shift if tier is unchanged."""
+        market = build_demo_market()
+
+        # Case 1: CSC true tier change (defensive -> aggressive) with legacy polluted flow note
+        csc_prev = _sample_report("csc_1122", "2026-11-22", "2026-11-23")
+        csc_prev["broker"] = "中信建投证券"
+        csc_prev["series"] = "策略周思考"
+        csc_prev["title"] = "策略周思考：紧盯流动性，静待转机"
+        csc_prev["report_meta"]["one_line_takeaway"] = "中期底部未明，防御精选红利。"
+        csc_prev["market_stance_slot"]["stance_tier"] = "defensive_cautious"
+
+        csc_flow = _sample_report("csc_1123_flow", "2026-11-23", "2026-11-23")
+        csc_flow["broker"] = "中信建投证券"
+        csc_flow["series"] = "流动性周观察"
+        csc_flow["series_role"] = "flow"
+        csc_flow["market_stance_slot"] = None
+
+        csc_curr = _sample_report("csc_1129", "2026-11-29", "2026-11-30")
+        csc_curr["broker"] = "中信建投证券"
+        csc_curr["series"] = "策略周思考"
+        csc_curr["title"] = "策略周思考：中期底部确立，迎接跨年行情"
+        csc_curr["report_meta"]["one_line_takeaway"] = "确认中期底部，转向成长和小盘。"
+        csc_curr["market_stance_slot"]["stance_tier"] = "aggressive_bull"
+        csc_curr["market_stance_slot"]["self_declared_shift"] = "turn_more_positive"
+        csc_curr["market_stance_slot"]["marginal_shift_note"] = "上期仅记录ETF流入与两融流出的分化，未给出大势或仓位判断。"
+
+        # Case 2: Huatai unchanged tier (structural_bull -> structural_bull) with polluted explicit shift
+        ht_prev = _sample_report("ht_1122", "2026-11-22", "2026-11-23")
+        ht_prev["broker"] = "华泰证券"
+        ht_prev["series"] = "策略国内周报"
+        ht_prev["market_stance_slot"]["stance_tier"] = "structural_bull"
+
+        ht_flow = _sample_report("ht_1124_flow", "2026-11-24", "2026-11-23")
+        ht_flow["broker"] = "华泰证券"
+        ht_flow["series"] = "策略资金透视"
+        ht_flow["series_role"] = "flow"
+        ht_flow["market_stance_slot"] = None
+
+        ht_curr = _sample_report("ht_1129", "2026-11-29", "2026-11-30")
+        ht_curr["broker"] = "华泰证券"
+        ht_curr["series"] = "策略国内周报"
+        ht_curr["market_stance_slot"]["stance_tier"] = "structural_bull"
+        ht_curr["market_stance_slot"]["self_declared_shift"] = "turn_more_positive"
+        ht_curr["market_stance_slot"]["marginal_shift_note"] = "上期主要观察宽基承接，本期判断短线反弹可期。"
+
+        # Case 3: Newly extracted report with matching compared_prev_report_id keeps its aligned note
+        sws_prev = _sample_report("sws_1121", "2026-11-21", "2026-11-23")
+        sws_prev["broker"] = "申万宏源证券"
+        sws_prev["series"] = "策略一周回顾展望"
+        sws_prev["market_stance_slot"]["stance_tier"] = "structural_bull"
+
+        sws_curr = _sample_report("sws_1128", "2026-11-28", "2026-11-30")
+        sws_curr["broker"] = "申万宏源证券"
+        sws_curr["series"] = "策略一周回顾展望"
+        sws_curr["compared_prev_report_id"] = "sws_1121"
+        sws_curr["market_stance_slot"]["stance_tier"] = "structural_bull"
+        sws_curr["market_stance_slot"]["self_declared_shift"] = "turn_more_positive"
+        sws_curr["market_stance_slot"]["marginal_shift_note"] = "上期等春季反弹，本期判断年内反弹可展开。"
+
+        reports = [csc_prev, csc_flow, csc_curr, ht_prev, ht_flow, ht_curr, sws_prev, sws_curr]
+        profiles = compute_broker_profiles(reports, ["2026-11-23", "2026-11-30"], market["hs300_history"])
+        wk = aggregate_week_view("2026-11-30", "2026-11-23", reports, profiles, market)
+        shifts_by_broker = {s["broker"]: s for s in wk["marginal_shifts"]}
+
+        # CSC shift survives via tier change, uses clean factual summary citing 11-22 & 11-29 (NOT ETF flow!)
+        self.assertIn("中信建投证券", shifts_by_broker)
+        csc_shift = shifts_by_broker["中信建投证券"]
+        self.assertEqual(csc_shift["from_label"], "防御谨慎")
+        self.assertEqual(csc_shift["to_label"], "积极进攻")
+        self.assertEqual(csc_shift["prev_report_date"], "2026-11-22")
+        self.assertFalse(csc_shift["comparison_aligned"])
+        self.assertNotIn("上期仅记录ETF流入", csc_shift["summary"])
+        self.assertIn("2026-11-22", csc_shift["summary"])
+        self.assertIn("中期底部未明", csc_shift["summary"])
+
+        # Huatai unchanged tier + unaligned self_declared_shift is suppressed
+        self.assertNotIn("华泰证券", shifts_by_broker)
+
+        # SWS aligned anchor keeps its LLM marginal_shift_note
+        self.assertIn("申万宏源证券", shifts_by_broker)
+        self.assertTrue(shifts_by_broker["申万宏源证券"]["comparison_aligned"])
+        self.assertEqual(shifts_by_broker["申万宏源证券"]["summary"], "上期等春季反弹，本期判断年内反弹可展开。")
+
+    def test_real_archive_w49_shifts_have_no_cross_series_contamination(self):
+        snap = build_full_snapshot(run_stage3=False)
+        if "2026-11-30" not in snap["weeks"]:
+            self.skipTest("2026-11-30 week not in recent_weeks window")
+        shifts = {s["broker"]: s for s in snap["weeks"]["2026-11-30"]["marginal_shifts"]}
+
+        self.assertIn("中信建投证券", shifts)
+        csc = shifts["中信建投证券"]
+        self.assertEqual(csc["from_label"], "防御谨慎")
+        self.assertEqual(csc["to_label"], "积极进攻")
+        self.assertEqual(csc["prev_report_date"], "2026-11-22")
+        self.assertEqual(csc["prev_series"], "策略周思考")
+        self.assertNotIn("上期仅记录ETF流入", csc["summary"])
+
+        self.assertIn("国泰海通证券", shifts)
+        gtht = shifts["国泰海通证券"]
+        self.assertEqual(gtht["from_label"], "中性整固")
+        self.assertEqual(gtht["to_label"], "结构偏多")
+        self.assertEqual(gtht["prev_report_date"], "2026-11-08")
+        self.assertNotIn("上期仅跟踪行业景气", gtht["summary"])
+
+        self.assertIn("天风证券", shifts)
+        tf = shifts["天风证券"]
+        self.assertEqual(tf["from_label"], "防御谨慎")
+        self.assertEqual(tf["to_label"], "结构偏多")
+        self.assertEqual(tf["prev_report_date"], "2026-11-22")
+        self.assertNotIn("未单独判断A股方向", tf["summary"])
+
+        self.assertNotIn("华泰证券", shifts)
 
 
 if __name__ == "__main__":

@@ -33,7 +33,7 @@ S2 = """你是严苛的买方策略总监兼独立二读审校官。你将收到
 
 请对照原文逐一核实并归入具名固定槽位（Named Nullable Slots）：
 - 先根据实际内容判定 report_meta.archetype（常规大势周报 / 主题与行业比较专题 / 资金与拥挤度跟踪 / 月度金股组合 / 政策事件快评）。纯资金跟踪或纯局部主题报告若无全市场大势定调，market_stance_slot 必须置为 null，严禁强行脑补大势票！
-- 若输入中包含 previous_issue_context（该团队上一期观点摘要），请重点比对本期与上期在仓位态度、核心逻辑或主线风格上是否发生微妙变化，如实设定 self_declared_shift 并在 marginal_shift_note 用一句话点明边际异同（若无上期摘要且正文未自述转向，marginal_shift_note 填 null）。
+- 若输入中包含 previous_issue_context（该团队同系列上一期观点摘要），仅当其 prev_stance_tier 非空且与本期同属大势主策略口径时，方可据此比对本期与上期在仓位态度、核心逻辑或主线风格上的边际变化，如实设定 self_declared_shift 并在 marginal_shift_note 用一句话点明边际异同；若 previous_issue_context 为 null、或 prev_stance_tier 为空、或上期为纯资金/景气/金股子报，严禁把“上期未给大势判断”解读为转向或上调（此时仅依据本期正文是否明确自述转向填写，否则 self_declared_shift 填 unspecified、marginal_shift_note 填 null）。
 - ddm_driver_slots 的三个具名子槽（分子盈利宏观 / 分母流动性筹码 / 分母政策风偏）各自最多整合该维度最核心的一项前瞻判断，无实质论述的子槽置 null。
 - sector_allocation_slot：overweight_lines 至多保留 6 条最核心的前瞻推荐主线（同义合并），cautious_lines 至多保留 4 条明确提示拥挤降温或规避的方向。
 - data_nuggets_slot：至多精选 3 条真正有信息增量的极值/高频/背离数据抓手，剔除常规指数涨跌流水账。
