@@ -7,7 +7,10 @@ import os
 from pathlib import Path
 import tempfile
 
-from scripts.report_scope import covered_broker, infer_week_mon, series_role_for
+if __package__:
+    from .report_scope import covered_broker, infer_week_mon, series_role_for
+else:
+    from report_scope import covered_broker, infer_week_mon, series_role_for
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS_DIR = ROOT / "data" / "reports"

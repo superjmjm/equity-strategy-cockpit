@@ -563,6 +563,30 @@ class TestSnapshotBuilder(unittest.TestCase):
 
         self.assertNotIn("华泰证券", shifts)
 
+    def test_store_imports_as_direct_sibling_module(self):
+        """Running `python scripts/report_io.py` puts scripts/ (not repo root) on sys.path;
+        `import store` must succeed without `scripts` package on sys.path."""
+        import os
+        import subprocess
+        import sys
+        from pathlib import Path
+
+        scripts_dir = str(Path(__file__).resolve().parents[1] / "scripts")
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-c",
+                f"import sys; sys.path.insert(0, {scripts_dir!r}); import store; assert callable(store.previous_issue_for)",
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, f"Direct sibling import failed: {proc.stderr}")
+
 
 if __name__ == "__main__":
     unittest.main()
