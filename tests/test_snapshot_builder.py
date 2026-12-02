@@ -587,6 +587,116 @@ class TestSnapshotBuilder(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0, f"Direct sibling import failed: {proc.stderr}")
 
+    def test_golden_stocks_week_mon_visibility_and_whole_portfolio_replacement(self):
+        """Saturday monthly golden report (week_mon=W49) must not leak into W48, must evict dropped
+        prior-month picks in W49, and must keep fresh vs retained status across the active month."""
+        market = build_demo_market()
+
+        def _stk(name: str, code: str, sw: str = "机械设备") -> dict:
+            return {
+                "stock_name": name,
+                "stock_code": code,
+                "sw_level1": sw,
+                "portfolio_role": "core_bellwether",
+                "recommend_logic": f"{name}推荐逻辑",
+                "evidence_pids": ["P5-S1"],
+                "evidence": [{"page": 5, "pid": "P5-S1", "heading": "金股组合", "text": name, "truncated": False}],
+            }
+
+        nov_golden = {
+            **_sample_report("gj_nov_1030", "2026-10-30", "2026-10-26"),
+            "broker": "国金证券",
+            "is_core": False,
+            "series": "月度策略及金股",
+            "series_role": "golden",
+            "title": "十一月策略及金股：不完美的底部",
+            "golden_stocks_slot": [
+                _stk("中国船舶", "600150.SH"),
+                _stk("工业富联", "601138.SH", "电子"),
+            ],
+        }
+        # Published Saturday 2026-11-28 -> week_mon is 2026-11-30 (W49)
+        dec_golden = {
+            **_sample_report("gj_dec_1128", "2026-11-28", "2026-11-30"),
+            "broker": "国金证券",
+            "is_core": False,
+            "series": "月度策略及金股",
+            "series_role": "golden",
+            "title": "十二月策略及金股：最黑暗处最光明",
+            "golden_stocks_slot": [
+                _stk("中国船舶", "600150.SH"),
+                _stk("中国平安", "601318.SH", "非银金融"),
+            ],
+        }
+        w50_weekly = _sample_report("ht_w50_1207", "2026-12-07", "2026-12-07")
+
+        reports = [nov_golden, dec_golden, w50_weekly]
+        all_weeks = ["2026-10-26", "2026-11-23", "2026-11-30", "2026-12-07"]
+        profiles = compute_broker_profiles(reports, all_weeks, market["hs300_history"])
+
+        wk44 = aggregate_week_view("2026-10-26", None, reports, profiles, market)
+        wk48 = aggregate_week_view("2026-11-23", "2026-10-26", reports, profiles, market)
+        wk49 = aggregate_week_view("2026-11-30", "2026-11-23", reports, profiles, market)
+        wk50 = aggregate_week_view("2026-12-07", "2026-11-30", reports, profiles, market)
+
+        # W44 (release week of Nov golden stocks): fresh
+        s44 = {s["stock_name"]: s for s in wk44["golden_stocks"]}
+        self.assertEqual(set(s44.keys()), {"中国船舶", "工业富联"})
+        self.assertEqual(s44["中国船舶"]["status"], "fresh")
+        self.assertEqual(s44["中国船舶"]["issue_tag"], "11月金股·10-30")
+
+        # W48: Saturday 2026-11-28 (W49) must NOT leak in; only 2026-10-30 is active as ongoing tracking
+        s48 = {s["stock_name"]: s for s in wk48["golden_stocks"]}
+        self.assertEqual(set(s48.keys()), {"中国船舶", "工业富联"})
+        self.assertNotIn("中国平安", s48)
+        for st in s48.values():
+            self.assertEqual(st["report_date"], "2026-10-30")
+            self.assertEqual(st["status"], "normal")
+            self.assertEqual(st["broker_issues_all"], ["国金 (11月金股·10-30)"])
+
+        # W49: 2026-11-28 replaces 2026-10-30 whole-portfolio; 工业富联 evicted, 中国平安 fresh, 中国船舶 normal
+        s49 = {s["stock_name"]: s for s in wk49["golden_stocks"]}
+        self.assertEqual(set(s49.keys()), {"中国船舶", "中国平安"})
+        self.assertNotIn("工业富联", s49)
+        self.assertEqual(s49["中国平安"]["status"], "fresh")
+        self.assertEqual(s49["中国船舶"]["status"], "normal")
+        self.assertEqual(s49["中国平安"]["issue_tag"], "12月金股·11-28")
+        self.assertEqual(s49["中国平安"]["broker_issues_all"], ["国金 (12月金股·11-28)"])
+
+        # W50 (mid-December): active Dec portfolio keeps prior-month diff (中国平安 fresh, 中国船舶 normal)
+        s50 = {s["stock_name"]: s for s in wk50["golden_stocks"]}
+        self.assertEqual(set(s50.keys()), {"中国船舶", "中国平安"})
+        self.assertEqual(s50["中国平安"]["status"], "fresh")
+        self.assertEqual(s50["中国船舶"]["status"], "normal")
+
+        # Per-week IDs must never collide across weeks
+        self.assertNotEqual(s48["中国船舶"]["id"], s49["中国船舶"]["id"])
+        self.assertNotEqual(s49["中国船舶"]["id"], s50["中国船舶"]["id"])
+
+    def test_real_archive_golden_stocks_no_w48_leakage_or_stale_mixing(self):
+        snap = build_full_snapshot(run_stage3=False)
+        seen_ids: set[str] = set()
+        for week_mon, wk in snap["weeks"].items():
+            for st in wk["golden_stocks"]:
+                self.assertNotIn(st["id"], seen_ids, f"Duplicate golden stock lookup id across weeks: {st['id']}")
+                seen_ids.add(st["id"])
+
+        if "2026-11-23" in snap["weeks"]:
+            gs_w48 = snap["weeks"]["2026-11-23"]["golden_stocks"]
+            self.assertTrue(all(s["report_date"] <= "2026-11-27" for s in gs_w48))
+            gj_dates_w48 = {s["report_date"] for s in gs_w48 if s["lead_broker"] == "国金证券"}
+            self.assertEqual(gj_dates_w48, {"2026-10-30"})
+            self.assertEqual(len([s for s in gs_w48 if s["lead_broker"] == "国金证券"]), 10)
+
+        if "2026-11-30" in snap["weeks"]:
+            gs_w49 = snap["weeks"]["2026-11-30"]["golden_stocks"]
+            gj_w49 = [s for s in gs_w49 if s["lead_broker"] == "国金证券"]
+            self.assertEqual({s["report_date"] for s in gj_w49}, {"2026-11-28"})
+            self.assertEqual(len(gj_w49), 10)
+            self.assertEqual(sum(1 for s in gj_w49 if s["status"] == "fresh"), 8)
+            self.assertEqual(sum(1 for s in gj_w49 if s["status"] == "normal"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
+

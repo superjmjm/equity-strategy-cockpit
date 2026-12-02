@@ -9,6 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +77,40 @@ ROLE_LABELS = {
     "dividend_defensive": "高股息稳健搭台底仓",
     "policy_theme": "化债/市值管理政策重估",
 }
+
+_CN_MONTH_MAP = {
+    "一": 1, "正": 1, "元": 1,
+    "二": 2, "三": 3, "四": 4, "五": 5, "六": 6,
+    "七": 7, "八": 8, "九": 9, "十": 10,
+    "十一": 11, "十二": 12,
+}
+_GOLDEN_MONTH_RE = re.compile(
+    r"(?<![一二三四五六七八九十\d])(1[0-2]|[1-9]|十一|十二|[一二三四五六七八九十正元])月(?:份|度)?[^，。；：:\n]{0,8}?金股"
+)
+
+
+def _golden_issue_tag(rep: dict, stk: dict | None = None) -> str:
+    """Format concise period + MM-DD label for a golden stock pick (e.g. '12月金股·11-28')."""
+    r_date = rep.get("report_date") or ""
+    mmdd = r_date[5:] if len(r_date) >= 10 else r_date
+    probe_texts = [rep.get("title") or "", rep.get("series") or ""]
+    if stk and stk.get("evidence"):
+        probe_texts.append(stk["evidence"][0].get("heading") or "")
+    for gs in rep.get("golden_stocks_slot") or []:
+        if gs.get("evidence"):
+            probe_texts.append(gs["evidence"][0].get("heading") or "")
+            break
+    for txt in probe_texts:
+        m = _GOLDEN_MONTH_RE.search(txt)
+        if m:
+            raw_m = m.group(1)
+            m_num = int(raw_m) if raw_m.isdigit() else _CN_MONTH_MAP.get(raw_m)
+            if m_num:
+                return f"{m_num}月金股·{mmdd}" if mmdd else f"{m_num}月金股"
+    if rep.get("series_role") == "golden" or any("金股" in t for t in probe_texts):
+        return f"月度金股·{mmdd}" if mmdd else "月度金股"
+    return f"标的池·{mmdd}" if mmdd else "标的池"
+
 
 
 def week_meta(mon_str: str) -> dict:
@@ -690,33 +725,65 @@ def aggregate_week_view(
             })
     catalysts.sort(key=lambda c: c["time_window"])
 
-    # 6) Golden Stocks Resonance Pool (Fresh vs Crowded across recent 30 days vs prior window)
+    # 6) Golden Stocks Resonance Pool (week_mon-aligned visibility + whole-portfolio replacement per broker)
     target_monday = date.fromisoformat(target_week)
-    recent_cutoff = (target_monday - timedelta(days=28)).isoformat()
-    older_cutoff = (target_monday - timedelta(days=65)).isoformat()
+    active_week_cutoff = (target_monday - timedelta(days=35)).isoformat()
+    fresh_issue_cutoff = (target_monday - timedelta(days=28)).isoformat()
+    older_week_cutoff = (target_monday - timedelta(days=95)).isoformat()
 
-    prior_stock_names = {
-        stk["stock_name"].strip()
-        for r in reports
-        if older_cutoff <= r["report_date"] < target_week
-        for stk in r.get("golden_stocks_slot", [])
-    }
+    def _golden_rep_week(r: dict) -> str:
+        return r.get("week_mon") or infer_week_mon(r["report_date"])
 
-    stock_groups: dict[str, dict[str, tuple[dict, dict]]] = defaultdict(dict)
+    def _golden_rep_order(r: dict) -> tuple:
+        is_golden_role = 1 if (r.get("series_role") == "golden" or "金股" in (r.get("series") or "")) else 0
+        return (_golden_rep_week(r), r.get("report_date") or "", is_golden_role, r.get("report_id") or "")
+
+    broker_golden_reps: dict[str, list[dict]] = defaultdict(list)
     for r in reports:
-        if not (recent_cutoff <= r["report_date"] <= (target_monday + timedelta(days=6)).isoformat()):
+        if not r.get("golden_stocks_slot"):
+            continue
+        if _golden_rep_week(r) > target_week:
             continue
         b = covered_broker(r["broker"]) or r["broker"]
-        for stk in r.get("golden_stocks_slot", []):
+        broker_golden_reps[b].append(r)
+
+    active_rep_by_broker: dict[str, dict] = {}
+    prior_stock_names: set[str] = set()
+
+    for b, b_reps in broker_golden_reps.items():
+        b_reps.sort(key=_golden_rep_order)
+        latest_rep = b_reps[-1]
+        latest_rw = _golden_rep_week(latest_rep)
+        prior_cands = [pr for pr in b_reps[:-1] if _golden_rep_week(pr) >= older_week_cutoff]
+
+        if latest_rw >= active_week_cutoff:
+            active_rep_by_broker[b] = latest_rep
+            # Superseded issues from this broker form the prior-issue baseline
+            for pr in prior_cands:
+                for stk in pr.get("golden_stocks_slot", []):
+                    prior_stock_names.add(stk["stock_name"].strip())
+            # An unreplaced older-week portfolio with no prior baseline (or >4w stale) is ongoing tracking, not fresh
+            if (not prior_cands and latest_rw < target_week) or latest_rw < fresh_issue_cutoff:
+                for stk in latest_rep.get("golden_stocks_slot", []):
+                    prior_stock_names.add(stk["stock_name"].strip())
+        else:
+            # Expired portfolios within the lookback horizon still count as previously recommended stocks
+            for pr in b_reps:
+                if _golden_rep_week(pr) >= older_week_cutoff:
+                    for stk in pr.get("golden_stocks_slot", []):
+                        prior_stock_names.add(stk["stock_name"].strip())
+
+    stock_groups: dict[str, dict[str, tuple[dict, dict]]] = defaultdict(dict)
+    for b, rep in active_rep_by_broker.items():
+        for stk in rep.get("golden_stocks_slot", []):
             sname = stk["stock_name"].strip()
-            # Latest pick from each broker wins
-            if b not in stock_groups[sname] or r["report_date"] >= stock_groups[sname][b][0]["report_date"]:
-                stock_groups[sname][b] = (r, stk)
+            stock_groups[sname][b] = (rep, stk)
 
     golden_stocks = []
     for sname, broker_map in stock_groups.items():
         entries = sorted(broker_map.items(), key=lambda x: (0 if is_core_broker(x[0]) else 1, x[0]))
         lead_b, (lead_rep, lead_stk) = entries[0]
+        lead_issue_tag = _golden_issue_tag(lead_rep, lead_stk)
         count_all = len(entries)
         count_core = sum(1 for b, _ in entries if is_core_broker(b))
         is_fresh = sname not in prior_stock_names
@@ -729,16 +796,26 @@ def aggregate_week_view(
             status_label = f"持续跟踪 ({count_all}家推荐)"
 
         golden_stocks.append({
-            "id": f"stk-{hashlib.md5(sname.encode()).hexdigest()[:10]}",
+            "id": f"stk-{target_week}-{hashlib.md5(sname.encode()).hexdigest()[:10]}",
             "stock_name": sname,
             "stock_code": lead_stk.get("stock_code") or "—",
             "sw_level1": lead_stk["sw_level1"],
             "status": status,
             "status_label": status_label,
+            "issue_tag": lead_issue_tag,
             "count_all": count_all,
             "count_core": count_core,
             "brokers_all": [f"{b.removesuffix('证券')}{'★' if is_core_broker(b) else ''}" for b, _ in entries],
             "brokers_core": [f"{b.removesuffix('证券')}★" for b, _ in entries if is_core_broker(b)],
+            "broker_issues_all": [
+                f"{b.removesuffix('证券')}{'★' if is_core_broker(b) else ''} ({_golden_issue_tag(rep, st)})"
+                for b, (rep, st) in entries
+            ],
+            "broker_issues_core": [
+                f"{b.removesuffix('证券')}★ ({_golden_issue_tag(rep, st)})"
+                for b, (rep, st) in entries
+                if is_core_broker(b)
+            ],
             "role_label": ROLE_LABELS.get(lead_stk["portfolio_role"], lead_stk["portfolio_role"]),
             "logic": "；".join(f"【{b.removesuffix('证券')}】{st['recommend_logic']}" for b, (_, st) in entries[:3]),
             "lead_broker": lead_b,
@@ -748,7 +825,7 @@ def aggregate_week_view(
             "drive_file_id": lead_rep.get("drive_file_id"),
             "evidence": lead_stk.get("evidence", []),
             "schema_preview": {
-                "level": "月度金股与标的池",
+                "level": f"月度金股与标的池 ({lead_issue_tag})",
                 "ddm": f"申万：{lead_stk['sw_level1']}",
                 "delta": status_label,
                 "framework": ROLE_LABELS.get(lead_stk["portfolio_role"], "策略金股"),

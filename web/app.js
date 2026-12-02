@@ -135,7 +135,7 @@ const App = (() => {
       (wk.golden_stocks || []).forEach((st) => {
         state.lookup[st.id] = {
           id: st.id,
-          type: "策略金股标的",
+          type: st.issue_tag ? `策略金股 (${st.issue_tag})` : "策略金股标的",
           title: `${st.stock_name} (${st.stock_code}) · ${st.status_label}`,
           summary: `${st.role_label} — ${st.logic}`,
           broker: st.lead_broker,
@@ -621,7 +621,9 @@ const App = (() => {
         .map((st) => {
           const inCart = state.cart.includes(st.id);
           const badgeTone = st.status === "fresh" ? "tone-info" : st.status === "crowded" ? "tone-warn" : "";
-          const brokers = state.pool === "core" ? st.brokers_core : st.brokers_all;
+          const brokers = state.pool === "core"
+            ? (st.broker_issues_core || st.brokers_core)
+            : (st.broker_issues_all || st.brokers_all);
           return `
             <tr>
               <td>
@@ -631,7 +633,7 @@ const App = (() => {
               <td>${esc(st.sw_level1)}</td>
               <td>
                 <span class="pill ${badgeTone}">${esc(st.status_label)}</span>
-                <div style="color:var(--muted);margin-top:4px;">${esc(brokers.join("、"))}</div>
+                <div style="color:var(--muted);margin-top:4px;font-size:12px;">${esc(brokers.join("、"))}</div>
               </td>
               <td><strong>${esc(st.role_label)}</strong></td>
               <td style="max-width:420px;line-height:1.55;color:var(--muted);">${esc(st.logic)}</td>
