@@ -1,0 +1,580 @@
+{
+  "broker": "中金公司",
+  "series": "A股策略周报",
+  "series_role": "flagship",
+  "title": "A股策略-12月行业配置：超跌反弹的窗口期",
+  "report_date": "2026-12-04",
+  "week_mon": "2026-11-30",
+  "is_core": true,
+  "report_id": "5e4c4ce4b0111153524cdd51b81d97b754be51175981d9c0d875d573c1fe92b9",
+  "total_pages": 2,
+  "report_meta": {
+    "archetype": "regular_periodic",
+    "one_line_takeaway": "中金判断12月A股进入超跌后的震荡修复窗口，配置上优先关注反弹弹性较大的科技成长，以及有独立景气支撑的创新药。"
+  },
+  "market_stance_slot": {
+    "evidence_pids": [
+      "P1-S7",
+      "P1-S11",
+      "P2-S2",
+      "P2-S3"
+    ],
+    "index_target": null,
+    "marginal_shift_note": "延续上期稳市加码推动估值修复的判断，本期进一步明确12月处于震荡反弹窗口，并给出成长优先的行业配置，仍未给出总仓位建议。",
+    "position_guidance": "unspecified",
+    "self_declared_shift": "maintain_stance",
+    "stance_tier": "structural_bull",
+    "thesis_summary": "前期急跌已较充分释放悲观情绪，市场估值回落至偏低水平；国常会稳市信号有望打破资金面负反馈，叠加融资保证金下调落地和年末重要政策会议临近，A股具备震荡修复基础，但报告未确认趋势反转。",
+    "vote_eligible": true,
+    "evidence": [
+      {
+        "pid": "P1-S7",
+        "page": 1,
+        "heading": "A / 月行业配置：超跌反弹的窗口期",
+        "text": "2026-12-04\n　　超跌、反弹行情正在开启。受美联储加息预 期、美国中期选举后\nAI\n产业链增长边际放缓预 期等因素影响，\n11 \n月初市场阶段\n性触底后反弹乏力，再度转为下跌调整，月末估值下行至偏低水平。截至\n11 \n月\n30 \n日，沪深\n300 \n指数盈利收益率相对于无风险利\n率的股权风险溢价达到\n5.7%\n，处于历史高位。我们在此前发布的《如何研判",
+        "truncated": false
+      },
+      {
+        "pid": "P1-S11",
+        "page": 1,
+        "heading": "A / A",
+        "text": "股\n修复的重要条件。\n11 \n月国常会两次连续提及资本市场，高规格的政策维稳信号成为打破资金面负反馈的契机。我们认为前期快\n速回调已较充分地释放了悲观情绪。随着稳市工具从流动性托底向中长期资金入市制度深化，叠加\n11 \n月\n30\n日融资保证金下调正\n式实施、年末重要政策会议临近等因素，市场具备震荡修复的基础，当前处在反弹窗口期。",
+        "truncated": false
+      },
+      {
+        "pid": "P2-S2",
+        "page": 2,
+        "heading": "A / A",
+        "text": "配置方面，情绪修复期，成长行业弹性有望更突出。前期超跌的科技成长方向关注算力基础设施、以及商业化推进较快的\n应用环节；景气具备独立支撑的创新药等行业也值得跟踪。与此同时，高股息板块的超额收益可能阶段性回落，但也有望为中期\n带来布局时机。",
+        "truncated": false
+      },
+      {
+        "pid": "P2-S3",
+        "page": 2,
+        "heading": "A / A",
+        "text": "12 \n月超配行业：通信设备、电子硬件、药品、电力设备、电力与公用事业。",
+        "truncated": false
+      }
+    ]
+  },
+  "ddm_driver_slots": {
+    "earnings_macro_slot": {
+      "canonical_topic": "domestic_demand_property",
+      "claim_summary": "工业品需求普遍有待提振，消费内生动力仍偏弱，需求能否改善需观察稳增长政策的实际效果。",
+      "direction": "neutral_watch",
+      "evidence_pids": [
+        "P1-S18",
+        "P1-S20"
+      ],
+      "vote_eligible": true,
+      "evidence": [
+        {
+          "pid": "P1-S18",
+          "page": 1,
+          "heading": "A / 12",
+          "text": "工业品：需求端普遍有待提振，观察稳增长政策实际效果。\n10 \n月挖掘机国内销量同比增长\n16%\n、出口销量同比增长\n28%\n，下半年以来增速边际放缓，投资者也对于国内化债背景下的需求、以及出海商业模式的持续性存在阶段性担忧。汽车需求\n在经历过上一轮以旧换新政策后，\n10 \n月国内燃油车、新能源车销量分别同比下降\n41%\n、\n11%\n，同时需求下滑向零部件环节传\n导。锂电池方面，新能源汽车销量下滑、海外贸易壁垒、储能项目落地进度等因素对需求预 期造成扰动。叠加供给放量，造成碳\n酸锂价格继续调整。电力设备方面，由于\n2",
+          "truncated": true
+        },
+        {
+          "pid": "P1-S20",
+          "page": 1,
+          "heading": "A / 12",
+          "text": "消费品：消费内生动力有待改善。我们跟踪的部分商品销售情况显示，\n10 \n月洗衣机、冰箱、空调销售量当月同比分\n别下降\n0.7%\n、\n0.2%\n、\n13.1%\n，社零分项中餐饮收入、商品零售分别同比上升\n0.7%\n、\n0.3%\n。截至\n11 \n月末茅台出厂价、批发价分\n别环比上月末持平、下降\n2%\n。三季报显示白酒行业整体仍处于出清阶段。生猪平均收购价\n11 \n元\n/\n公斤，生猪存栏数量居历史高\n位。创新药企业景气度持续向好，\nBD\n出海与\nAI for Science\n应用构成业绩之外的持续催化。\nCXO\n订单保持",
+          "truncated": true
+        }
+      ]
+    },
+    "liquidity_chip_slot": {
+      "canonical_topic": "etf_institutional_inflow",
+      "claim_summary": "稳市工具由流动性托底向中长期资金入市制度深化，保险、企业年金和社保基金入市支持政策有待完善；融资保证金下调已于11月30日实施，为近端修复提供支持。",
+      "direction": "bullish_support",
+      "evidence_pids": [
+        "P1-S11",
+        "P1-S26"
+      ],
+      "vote_eligible": true,
+      "evidence": [
+        {
+          "pid": "P1-S11",
+          "page": 1,
+          "heading": "A / A",
+          "text": "股\n修复的重要条件。\n11 \n月国常会两次连续提及资本市场，高规格的政策维稳信号成为打破资金面负反馈的契机。我们认为前期快\n速回调已较充分地释放了悲观情绪。随着稳市工具从流动性托底向中长期资金入市制度深化，叠加\n11 \n月\n30\n日融资保证金下调正\n式实施、年末重要政策会议临近等因素，市场具备震荡修复的基础，当前处在反弹窗口期。",
+          "truncated": false
+        },
+        {
+          "pid": "P1-S26",
+          "page": 1,
+          "heading": "A / A",
+          "text": "股日均成交额\n1.67 \n万亿元，截至月末两融余额\n2.1 \n万亿元。\n11\n月\n6 \n日，国常会提出\n“\n完善资本市场稳市机制，增\n强股市内在稳定性\n”\n。\n11 \n月\n27 \n日，国常会再度部署资本市场工作，相关着墨明显加码，提出\n“\n资本市场事关经济发展大局\n”\n、\n“\n坚\n持逆周期调节和改革攻坚两手抓，持续完善资本市场稳市机制\n”\n、\n“\n实施好存量政策，谋划出台增量政策，促进资本市场平稳健康\n发展\n”\n、\n“\n要推动上市公司加大分红回购力度，加力发挥\n‘\n国家队\n’\n稳市作用，进一步优化中央汇金公司的类\n",
+          "truncated": true
+        }
+      ]
+    },
+    "policy_risk_slot": {
+      "canonical_topic": "capital_market_soe_reform",
+      "claim_summary": "11月国常会两次部署资本市场工作，后一次明确提出落实存量政策并谋划增量政策，高规格稳市信号有望打破资金面负反馈、提振市场信心。",
+      "direction": "bullish_support",
+      "evidence_pids": [
+        "P1-S11",
+        "P1-S26"
+      ],
+      "vote_eligible": true,
+      "evidence": [
+        {
+          "pid": "P1-S11",
+          "page": 1,
+          "heading": "A / A",
+          "text": "股\n修复的重要条件。\n11 \n月国常会两次连续提及资本市场，高规格的政策维稳信号成为打破资金面负反馈的契机。我们认为前期快\n速回调已较充分地释放了悲观情绪。随着稳市工具从流动性托底向中长期资金入市制度深化，叠加\n11 \n月\n30\n日融资保证金下调正\n式实施、年末重要政策会议临近等因素，市场具备震荡修复的基础，当前处在反弹窗口期。",
+          "truncated": false
+        },
+        {
+          "pid": "P1-S26",
+          "page": 1,
+          "heading": "A / A",
+          "text": "股日均成交额\n1.67 \n万亿元，截至月末两融余额\n2.1 \n万亿元。\n11\n月\n6 \n日，国常会提出\n“\n完善资本市场稳市机制，增\n强股市内在稳定性\n”\n。\n11 \n月\n27 \n日，国常会再度部署资本市场工作，相关着墨明显加码，提出\n“\n资本市场事关经济发展大局\n”\n、\n“\n坚\n持逆周期调节和改革攻坚两手抓，持续完善资本市场稳市机制\n”\n、\n“\n实施好存量政策，谋划出台增量政策，促进资本市场平稳健康\n发展\n”\n、\n“\n要推动上市公司加大分红回购力度，加力发挥\n‘\n国家队\n’\n稳市作用，进一步优化中央汇金公司的类\n",
+          "truncated": true
+        }
+      ]
+    }
+  },
+  "style_slots": {
+    "size_style_slot": null,
+    "valuation_style_slot": {
+      "evidence_pids": [
+        "P2-S2"
+      ],
+      "preference": "growth_tech",
+      "rationale": "情绪修复期，前期超跌的科技成长有望体现更高反弹弹性；高股息板块的超额收益可能阶段性回落，但回落也可能带来中期布局时机。",
+      "vote_eligible": true,
+      "evidence": [
+        {
+          "pid": "P2-S2",
+          "page": 2,
+          "heading": "A / A",
+          "text": "配置方面，情绪修复期，成长行业弹性有望更突出。前期超跌的科技成长方向关注算力基础设施、以及商业化推进较快的\n应用环节；景气具备独立支撑的创新药等行业也值得跟踪。与此同时，高股息板块的超额收益可能阶段性回落，但也有望为中期\n带来布局时机。",
+          "truncated": false
+        }
+      ]
+    }
+  },
+  "sector_allocation_slot": {
+    "overweight_lines": [
+      {
+        "canonical_narrative": "ai_compute_semicon_autonomy",
+        "catalyst_logic": "情绪修复有望释放前期超跌算力方向的弹性，通信设备和电子硬件均列入12月正式超配名单。",
+        "evidence_pids": [
+          "P2-S2",
+          "P2-S3"
+        ],
+        "raw_theme_phrase": "算力基础设施",
+        "sw_level1_list": [
+          "通信",
+          "电子"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P2-S2",
+            "page": 2,
+            "heading": "A / A",
+            "text": "配置方面，情绪修复期，成长行业弹性有望更突出。前期超跌的科技成长方向关注算力基础设施、以及商业化推进较快的\n应用环节；景气具备独立支撑的创新药等行业也值得跟踪。与此同时，高股息板块的超额收益可能阶段性回落，但也有望为中期\n带来布局时机。",
+            "truncated": false
+          },
+          {
+            "pid": "P2-S3",
+            "page": 2,
+            "heading": "A / A",
+            "text": "12 \n月超配行业：通信设备、电子硬件、药品、电力设备、电力与公用事业。",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "ai_application_smart_hardware",
+        "catalyst_logic": "科技成长内部关注商业化进度较快的应用环节；这是正文关注方向，不等于正式超配计算机全行业。",
+        "evidence_pids": [
+          "P2-S2",
+          "P2-S3"
+        ],
+        "raw_theme_phrase": "商业化推进较快的应用环节",
+        "sw_level1_list": [
+          "计算机"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P2-S2",
+            "page": 2,
+            "heading": "A / A",
+            "text": "配置方面，情绪修复期，成长行业弹性有望更突出。前期超跌的科技成长方向关注算力基础设施、以及商业化推进较快的\n应用环节；景气具备独立支撑的创新药等行业也值得跟踪。与此同时，高股息板块的超额收益可能阶段性回落，但也有望为中期\n带来布局时机。",
+            "truncated": false
+          },
+          {
+            "pid": "P2-S3",
+            "page": 2,
+            "heading": "A / A",
+            "text": "12 \n月超配行业：通信设备、电子硬件、药品、电力设备、电力与公用事业。",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "healthcare_innovative_drug",
+        "catalyst_logic": "药品列入12月正式超配。创新药有独立景气支撑，BD出海与AI for Science应用提供额外催化；头部CXO在手订单增长与项目交付支撑后续业绩兑现。",
+        "evidence_pids": [
+          "P1-S20",
+          "P2-S2",
+          "P2-S3"
+        ],
+        "raw_theme_phrase": "创新药企业",
+        "sw_level1_list": [
+          "医药生物"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P1-S20",
+            "page": 1,
+            "heading": "A / 12",
+            "text": "消费品：消费内生动力有待改善。我们跟踪的部分商品销售情况显示，\n10 \n月洗衣机、冰箱、空调销售量当月同比分\n别下降\n0.7%\n、\n0.2%\n、\n13.1%\n，社零分项中餐饮收入、商品零售分别同比上升\n0.7%\n、\n0.3%\n。截至\n11 \n月末茅台出厂价、批发价分\n别环比上月末持平、下降\n2%\n。三季报显示白酒行业整体仍处于出清阶段。生猪平均收购价\n11 \n元\n/\n公斤，生猪存栏数量居历史高\n位。创新药企业景气度持续向好，\nBD\n出海与\nAI for Science\n应用构成业绩之外的持续催化。\nCXO\n订单保持",
+            "truncated": true
+          },
+          {
+            "pid": "P2-S2",
+            "page": 2,
+            "heading": "A / A",
+            "text": "配置方面，情绪修复期，成长行业弹性有望更突出。前期超跌的科技成长方向关注算力基础设施、以及商业化推进较快的\n应用环节；景气具备独立支撑的创新药等行业也值得跟踪。与此同时，高股息板块的超额收益可能阶段性回落，但也有望为中期\n带来布局时机。",
+            "truncated": false
+          },
+          {
+            "pid": "P2-S3",
+            "page": 2,
+            "heading": "A / A",
+            "text": "12 \n月超配行业：通信设备、电子硬件、药品、电力设备、电力与公用事业。",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "pure_sector_fundamental",
+        "catalyst_logic": "12月正式超配，但正文未单列超配催化；光伏企业三季报仍普遍亏损，不能将超配解读为光伏盈利反转已获确认。",
+        "evidence_pids": [
+          "P1-S18",
+          "P2-S3"
+        ],
+        "raw_theme_phrase": "电力设备",
+        "sw_level1_list": [
+          "电力设备"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P1-S18",
+            "page": 1,
+            "heading": "A / 12",
+            "text": "工业品：需求端普遍有待提振，观察稳增长政策实际效果。\n10 \n月挖掘机国内销量同比增长\n16%\n、出口销量同比增长\n28%\n，下半年以来增速边际放缓，投资者也对于国内化债背景下的需求、以及出海商业模式的持续性存在阶段性担忧。汽车需求\n在经历过上一轮以旧换新政策后，\n10 \n月国内燃油车、新能源车销量分别同比下降\n41%\n、\n11%\n，同时需求下滑向零部件环节传\n导。锂电池方面，新能源汽车销量下滑、海外贸易壁垒、储能项目落地进度等因素对需求预 期造成扰动。叠加供给放量，造成碳\n酸锂价格继续调整。电力设备方面，由于\n2",
+            "truncated": true
+          },
+          {
+            "pid": "P2-S3",
+            "page": 2,
+            "heading": "A / A",
+            "text": "12 \n月超配行业：通信设备、电子硬件、药品、电力设备、电力与公用事业。",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "pure_sector_fundamental",
+        "catalyst_logic": "列入12月正式超配名单，正文未单列行业催化。",
+        "evidence_pids": [
+          "P2-S3"
+        ],
+        "raw_theme_phrase": "电力与公用事业",
+        "sw_level1_list": [
+          "公用事业"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P2-S3",
+            "page": 2,
+            "heading": "A / A",
+            "text": "12 \n月超配行业：通信设备、电子硬件、药品、电力设备、电力与公用事业。",
+            "truncated": false
+          }
+        ]
+      }
+    ],
+    "cautious_lines": [
+      {
+        "canonical_narrative": "pure_sector_fundamental",
+        "catalyst_logic": "列入12月正式低配名单，正文未说明单独原因。",
+        "evidence_pids": [
+          "P2-S4"
+        ],
+        "raw_theme_phrase": "建筑与工程",
+        "sw_level1_list": [
+          "建筑装饰"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P2-S4",
+            "page": 2,
+            "heading": "A / A",
+            "text": "12 \n月低配行业：建筑与工程、纺织服装、教育、轻工家居、零售。\n下载日志已记录，仅供内部参考",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "pure_sector_fundamental",
+        "catalyst_logic": "列入12月正式低配名单，正文未说明单独原因。",
+        "evidence_pids": [
+          "P2-S4"
+        ],
+        "raw_theme_phrase": "纺织服装",
+        "sw_level1_list": [
+          "纺织服饰"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P2-S4",
+            "page": 2,
+            "heading": "A / A",
+            "text": "12 \n月低配行业：建筑与工程、纺织服装、教育、轻工家居、零售。\n下载日志已记录，仅供内部参考",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "pure_sector_fundamental",
+        "catalyst_logic": "教育列入12月正式低配名单，不扩展为低配整个社会服务行业。",
+        "evidence_pids": [
+          "P2-S4"
+        ],
+        "raw_theme_phrase": "教育",
+        "sw_level1_list": [
+          "社会服务"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P2-S4",
+            "page": 2,
+            "heading": "A / A",
+            "text": "12 \n月低配行业：建筑与工程、纺织服装、教育、轻工家居、零售。\n下载日志已记录，仅供内部参考",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "pure_sector_fundamental",
+        "catalyst_logic": "轻工家居与零售均列入12月正式低配名单，正文未逐项说明原因。",
+        "evidence_pids": [
+          "P2-S4"
+        ],
+        "raw_theme_phrase": "轻工家居、零售",
+        "sw_level1_list": [
+          "轻工制造",
+          "商贸零售"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P2-S4",
+            "page": 2,
+            "heading": "A / A",
+            "text": "12 \n月低配行业：建筑与工程、纺织服装、教育、轻工家居、零售。\n下载日志已记录，仅供内部参考",
+            "truncated": false
+          }
+        ]
+      }
+    ]
+  },
+  "data_nuggets_slot": [
+    {
+      "category": "valuation_calendar",
+      "chart_likely_on_page": false,
+      "evidence_pids": [
+        "P1-S7",
+        "P1-S11"
+      ],
+      "forward_implication": "为回调后估值偏低、市场具备震荡修复基础的判断提供量化依据。",
+      "metric_phrase": "截至11月30日，沪深300盈利收益率相对无风险利率的股权风险溢价为5.7%，处于历史高位。",
+      "evidence": [
+        {
+          "pid": "P1-S7",
+          "page": 1,
+          "heading": "A / 月行业配置：超跌反弹的窗口期",
+          "text": "2026-12-04\n　　超跌、反弹行情正在开启。受美联储加息预 期、美国中期选举后\nAI\n产业链增长边际放缓预 期等因素影响，\n11 \n月初市场阶段\n性触底后反弹乏力，再度转为下跌调整，月末估值下行至偏低水平。截至\n11 \n月\n30 \n日，沪深\n300 \n指数盈利收益率相对于无风险利\n率的股权风险溢价达到\n5.7%\n，处于历史高位。我们在此前发布的《如何研判",
+          "truncated": false
+        },
+        {
+          "pid": "P1-S11",
+          "page": 1,
+          "heading": "A / A",
+          "text": "股\n修复的重要条件。\n11 \n月国常会两次连续提及资本市场，高规格的政策维稳信号成为打破资金面负反馈的契机。我们认为前期快\n速回调已较充分地释放了悲观情绪。随着稳市工具从流动性托底向中长期资金入市制度深化，叠加\n11 \n月\n30\n日融资保证金下调正\n式实施、年末重要政策会议临近等因素，市场具备震荡修复的基础，当前处在反弹窗口期。",
+          "truncated": false
+        }
+      ],
+      "primary_page": 1
+    },
+    {
+      "category": "meso_fundamental",
+      "chart_likely_on_page": false,
+      "evidence_pids": [
+        "P1-S22"
+      ],
+      "forward_implication": "半导体销售强势与国内终端销量疲弱并存，不能把前者外推为消费电子终端的全面复苏。",
+      "metric_phrase": "9月全球、中国半导体销售额分别同比增长147%、125%，而10月国内手机、笔记本电脑及电脑硬件与外设销量分别同比下跌22%、25%、18%。",
+      "evidence": [
+        {
+          "pid": "P1-S22",
+          "page": 1,
+          "heading": "A / 12",
+          "text": "科技：资产价格显示市场对\nAI\n产业链增长放缓的担忧抬升。\n11 \n月初美国中期选举民主党横扫国会、并拿下得州等算\n力关键州，市场对\nAI\n基建及产业链盈利增速放缓的担忧升温。受此影响，围绕\n“\n前沿模型迭代\n—\n云厂商资本开支扩张\n—AI\n芯片及\n硬件采购\n”\n这一传导链条的相关资产出现价值重估，\nAI\n板块的交易逻辑正在由单纯追逐算力规模扩张，转向更加严苛得审视投资\n回报率。\n11 \n月\n19 \n日\nAnthropic\n上市，首日上涨\n17.07%\n，此后股价有所回落。英伟达最新发布的财报显示三、四季度营业收入",
+          "truncated": true
+        }
+      ],
+      "primary_page": 1
+    },
+    {
+      "category": "valuation_calendar",
+      "chart_likely_on_page": false,
+      "evidence_pids": [
+        "P1-S14",
+        "P1-S15",
+        "P1-S16"
+      ],
+      "forward_implication": "海外利率定价已明显偏向继续紧缩，后续政策指引是观察外部压力能否缓和的抓手。",
+      "metric_phrase": "CME FedWatch显示，12月美联储加息25个基点的隐含概率为95%，次年1月再加息25个基点的概率为65%。",
+      "evidence": [
+        {
+          "pid": "P1-S14",
+          "page": 1,
+          "heading": "A / A",
+          "text": "能源及基础材料：中期选举后油价回调，美联储加息预 期仍强。\n11 \n月原油价格显著回落，布油下跌\n19%\n至\n96 \n美元\n/\n桶、\nWTI\n原油下跌\n21%\n至\n82 \n美元\n/\n桶，与之相关性较强的化工产品价格指数下跌\n9%\n。大宗商品团队认为，\n11 \n月民主党横扫两\n院，地缘降级预 期强化，风险溢价回落主导了油价下跌。不过，在经历今年一系列外生冲击后，全球能源价格有望确认更高的内\n生底部支撑。\n11 \n月大类资产价格普遍下跌的其中一个原因是市场对美联储加息的担忧发酵，\nCME FedWatch\n显示",
+          "truncated": false
+        },
+        {
+          "pid": "P1-S15",
+          "page": 1,
+          "heading": "A / 12",
+          "text": "12",
+          "truncated": false
+        },
+        {
+          "pid": "P1-S16",
+          "page": 1,
+          "heading": "A / 12",
+          "text": "月美联储加\n息\n25bp\n的概率为\n95%\n，明年\n1 \n月继续加息\n25bp\n的概率为\n65%\n，美联储或将在加息的同时，观察利率上升对实体经济带来的实际\n影响。流动性紧缩叠加信用风险担忧，美债收益率仍处于历史高位。受金融属性拖累，\n11 \n月黄金（下跌\n6%\n）、铜（\n-14%\n）、\n铝（\n-9%\n）、锌（\n-5%\n）等金属价格下跌，镨钕氧化物（上涨\n2%\n）、钨条（\n+4%\n）、锑（\n+1%\n）、钴（\n+74%\n）等稀有金属、小\n金属价格上涨。煤炭方面，动力煤（上涨\n1%\n）、焦煤（\n+6%\n）、焦炭（\n+1",
+          "truncated": true
+        }
+      ],
+      "primary_page": 1
+    }
+  ],
+  "catalysts_slot": [
+    {
+      "event_title": "年末重要政策会议",
+      "evidence_pids": [
+        "P1-S11"
+      ],
+      "scenario_impact": "报告将会议临近列为反弹窗口的催化之一，未给出会议名称、确切日期或具体政策力度。",
+      "time_window": "2026年末",
+      "evidence": [
+        {
+          "pid": "P1-S11",
+          "page": 1,
+          "heading": "A / A",
+          "text": "股\n修复的重要条件。\n11 \n月国常会两次连续提及资本市场，高规格的政策维稳信号成为打破资金面负反馈的契机。我们认为前期快\n速回调已较充分地释放了悲观情绪。随着稳市工具从流动性托底向中长期资金入市制度深化，叠加\n11 \n月\n30\n日融资保证金下调正\n式实施、年末重要政策会议临近等因素，市场具备震荡修复的基础，当前处在反弹窗口期。",
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "event_title": "美联储利率决议",
+      "evidence_pids": [
+        "P1-S14",
+        "P1-S15",
+        "P1-S16"
+      ],
+      "scenario_impact": "市场定价明显偏向加息25个基点；报告认为美联储或边加息边观察实体经济反应，决议及后续指引将影响海外紧缩预期。",
+      "time_window": "2026年12月",
+      "evidence": [
+        {
+          "pid": "P1-S14",
+          "page": 1,
+          "heading": "A / A",
+          "text": "能源及基础材料：中期选举后油价回调，美联储加息预 期仍强。\n11 \n月原油价格显著回落，布油下跌\n19%\n至\n96 \n美元\n/\n桶、\nWTI\n原油下跌\n21%\n至\n82 \n美元\n/\n桶，与之相关性较强的化工产品价格指数下跌\n9%\n。大宗商品团队认为，\n11 \n月民主党横扫两\n院，地缘降级预 期强化，风险溢价回落主导了油价下跌。不过，在经历今年一系列外生冲击后，全球能源价格有望确认更高的内\n生底部支撑。\n11 \n月大类资产价格普遍下跌的其中一个原因是市场对美联储加息的担忧发酵，\nCME FedWatch\n显示",
+          "truncated": false
+        },
+        {
+          "pid": "P1-S15",
+          "page": 1,
+          "heading": "A / 12",
+          "text": "12",
+          "truncated": false
+        },
+        {
+          "pid": "P1-S16",
+          "page": 1,
+          "heading": "A / 12",
+          "text": "月美联储加\n息\n25bp\n的概率为\n95%\n，明年\n1 \n月继续加息\n25bp\n的概率为\n65%\n，美联储或将在加息的同时，观察利率上升对实体经济带来的实际\n影响。流动性紧缩叠加信用风险担忧，美债收益率仍处于历史高位。受金融属性拖累，\n11 \n月黄金（下跌\n6%\n）、铜（\n-14%\n）、\n铝（\n-9%\n）、锌（\n-5%\n）等金属价格下跌，镨钕氧化物（上涨\n2%\n）、钨条（\n+4%\n）、锑（\n+1%\n）、钴（\n+74%\n）等稀有金属、小\n金属价格上涨。煤炭方面，动力煤（上涨\n1%\n）、焦煤（\n+6%\n）、焦炭（\n+1",
+          "truncated": true
+        }
+      ]
+    }
+  ],
+  "golden_stocks_slot": [],
+  "risk_invalidator_slot": {
+    "risk_summary": "若海外紧缩压力上升，或AI基建投资及产业链盈利增速放缓的担忧加剧，此前压制A股反弹的因素可能再度发力。报告同时指出，算力资产定价已转向更严格地审视投资回报率。",
+    "evidence_pids": [
+      "P1-S7",
+      "P1-S14",
+      "P1-S16",
+      "P1-S22"
+    ],
+    "evidence": [
+      {
+        "pid": "P1-S7",
+        "page": 1,
+        "heading": "A / 月行业配置：超跌反弹的窗口期",
+        "text": "2026-12-04\n　　超跌、反弹行情正在开启。受美联储加息预 期、美国中期选举后\nAI\n产业链增长边际放缓预 期等因素影响，\n11 \n月初市场阶段\n性触底后反弹乏力，再度转为下跌调整，月末估值下行至偏低水平。截至\n11 \n月\n30 \n日，沪深\n300 \n指数盈利收益率相对于无风险利\n率的股权风险溢价达到\n5.7%\n，处于历史高位。我们在此前发布的《如何研判",
+        "truncated": false
+      },
+      {
+        "pid": "P1-S14",
+        "page": 1,
+        "heading": "A / A",
+        "text": "能源及基础材料：中期选举后油价回调，美联储加息预 期仍强。\n11 \n月原油价格显著回落，布油下跌\n19%\n至\n96 \n美元\n/\n桶、\nWTI\n原油下跌\n21%\n至\n82 \n美元\n/\n桶，与之相关性较强的化工产品价格指数下跌\n9%\n。大宗商品团队认为，\n11 \n月民主党横扫两\n院，地缘降级预 期强化，风险溢价回落主导了油价下跌。不过，在经历今年一系列外生冲击后，全球能源价格有望确认更高的内\n生底部支撑。\n11 \n月大类资产价格普遍下跌的其中一个原因是市场对美联储加息的担忧发酵，\nCME FedWatch\n显示",
+        "truncated": false
+      },
+      {
+        "pid": "P1-S16",
+        "page": 1,
+        "heading": "A / 12",
+        "text": "月美联储加\n息\n25bp\n的概率为\n95%\n，明年\n1 \n月继续加息\n25bp\n的概率为\n65%\n，美联储或将在加息的同时，观察利率上升对实体经济带来的实际\n影响。流动性紧缩叠加信用风险担忧，美债收益率仍处于历史高位。受金融属性拖累，\n11 \n月黄金（下跌\n6%\n）、铜（\n-14%\n）、\n铝（\n-9%\n）、锌（\n-5%\n）等金属价格下跌，镨钕氧化物（上涨\n2%\n）、钨条（\n+4%\n）、锑（\n+1%\n）、钴（\n+74%\n）等稀有金属、小\n金属价格上涨。煤炭方面，动力煤（上涨\n1%\n）、焦煤（\n+6%\n）、焦炭（\n+1",
+        "truncated": true
+      },
+      {
+        "pid": "P1-S22",
+        "page": 1,
+        "heading": "A / 12",
+        "text": "科技：资产价格显示市场对\nAI\n产业链增长放缓的担忧抬升。\n11 \n月初美国中期选举民主党横扫国会、并拿下得州等算\n力关键州，市场对\nAI\n基建及产业链盈利增速放缓的担忧升温。受此影响，围绕\n“\n前沿模型迭代\n—\n云厂商资本开支扩张\n—AI\n芯片及\n硬件采购\n”\n这一传导链条的相关资产出现价值重估，\nAI\n板块的交易逻辑正在由单纯追逐算力规模扩张，转向更加严苛得审视投资\n回报率。\n11 \n月\n19 \n日\nAnthropic\n上市，首日上涨\n17.07%\n，此后股价有所回落。英伟达最新发布的财报显示三、四季度营业收入",
+        "truncated": true
+      }
+    ]
+  },
+  "numeric_warnings": [],
+  "intercepted_slots": [],
+  "source_file": "6546745-中金公司-A股策略-12月行业配置：超跌反弹的窗口期-261204.pdf",
+  "drive_file_id": "1apIhXduj4Fbx7XVqKeWGYfksuTOHow2F",
+  "compared_prev_report_id": "02ae8c13e62bae60e0fe75b19923788d35ad7fb358f5ea64175f594d671296c6",
+  "compared_prev_date": "2026-11-27",
+  "compared_prev_series": "A股策略周报",
+  "compared_prev_title": "中国策略简评：稳市应对的历史性时刻"
+}
