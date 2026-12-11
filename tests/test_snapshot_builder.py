@@ -614,7 +614,10 @@ class TestSnapshotBuilder(unittest.TestCase):
         if "2026-12-07" in snap["weeks"]:
             w50 = {s["broker"]: s for s in snap["weeks"]["2026-12-07"]["marginal_shifts"]}
             self.assertNotIn("广发证券", w50)
-            self.assertEqual(set(w50.keys()), {"华泰证券", "中信建投证券", "招商证券"})
+            self.assertTrue({"华泰证券", "中信建投证券", "招商证券", "中信证券"}.issubset(set(w50.keys())))
+            self.assertEqual(w50["中信证券"]["prev_report_date"], "2026-11-29")
+            self.assertEqual(w50["中信证券"]["from_label"], "结构偏多")
+            self.assertEqual(w50["中信证券"]["to_label"], "防御谨慎")
 
         if "2026-11-23" in snap["weeks"]:
             w48 = {s["broker"]: s for s in snap["weeks"]["2026-11-23"]["marginal_shifts"]}
