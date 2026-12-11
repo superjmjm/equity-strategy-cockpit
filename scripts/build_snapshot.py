@@ -953,14 +953,14 @@ def build_full_snapshot(*, run_stage3: bool = False) -> dict:
     weeks_payload = {}
     for idx, w in enumerate(recent_weeks):
         prev_w = all_weeks[all_weeks.index(w) - 1] if all_weeks.index(w) > 0 else None
-        is_latest = idx == len(recent_weeks) - 1
+        is_recent_for_stage3 = idx >= len(recent_weeks) - 2
         weeks_payload[w] = aggregate_week_view(
             w,
             prev_w,
             reports,
             profiles,
             market_data,
-            run_stage3=(run_stage3 and is_latest and not demo_mode),
+            run_stage3=(run_stage3 and is_recent_for_stage3 and not demo_mode),
             synthesis_cache=synthesis_cache,
         )
 

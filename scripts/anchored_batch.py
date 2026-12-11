@@ -21,9 +21,11 @@ from scripts.report_scope import classify_equity_title, infer_week_mon, is_core_
 from scripts.store import load_all_reports, previous_issue_for, save_report
 
 
-def establish_identity(filename: str, listing_meta: dict | None = None) -> dict:
-    manual = manual_identity(filename)
+def establish_identity(filename: str, listing_meta: dict | None = None, *, pdf_bytes: bytes | None = None) -> dict:
+    manual = manual_identity(filename, pdf_bytes=pdf_bytes)
     if manual:
+        if not manual.get("report_date"):
+            raise ValueError(f"Cannot establish report date from filename or PDF cover: {filename}")
         return {
             **manual,
             "week_mon": infer_week_mon(manual["report_date"]),
@@ -81,15 +83,27 @@ def main() -> int:
             inputs.append((path.name, path.read_bytes(), meta_row.get("drive_file_id")))
 
     failed = 0
+    pending: list[tuple[str, str, str, bytes, str | None, dict]] = []
+    for filename, raw, drive_file_id in inputs:
+        rid = hashlib.sha256(raw).hexdigest()
+        if rid in known_hashes and not args.force:
+            continue
+        try:
+            meta = establish_identity(filename, listing.get(filename), pdf_bytes=raw)
+            pending.append((meta["report_date"], filename, rid, raw, drive_file_id, meta))
+        except Exception as exc:
+            print("::error::", filename, type(exc).__name__, str(exc)[:240])
+            failed += 1
+    # Chronological order guarantees multi-week batches inject W(n-1) as previous_issue_context for W(n)
+    pending.sort(key=lambda item: (item[0], item[1]))
+
     with tempfile.TemporaryDirectory() as tmp:
         cache = open_cache(Path(tmp) / "calls.sqlite")
         try:
-            for filename, raw, drive_file_id in inputs:
-                rid = hashlib.sha256(raw).hexdigest()
+            for _, filename, rid, raw, drive_file_id, meta in pending:
                 if rid in known_hashes and not args.force:
                     continue
                 try:
-                    meta = establish_identity(filename, listing.get(filename))
                     prev_ctx = previous_issue_for(
                         meta["broker"],
                         meta["report_date"],

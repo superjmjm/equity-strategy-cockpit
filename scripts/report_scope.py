@@ -167,7 +167,46 @@ def weekly_broker(title: str, *, pages: int | None = None, channel: str = "hc") 
     return (res[0], res[1]) if res else None
 
 
-def manual_identity(filename: str) -> dict[str, str] | None:
+def extract_pdf_cover_date(pdf_bytes: bytes) -> str | None:
+    """Extract the official publication date from the cover or page-2 header of a PDF."""
+    if not pdf_bytes:
+        return None
+    from io import BytesIO
+    from pypdf import PdfReader
+
+    reader = PdfReader(BytesIO(pdf_bytes))
+    pages = [(reader.pages[i].extract_text() or "") for i in range(min(2, len(reader.pages)))]
+    for text in pages:
+        for pattern in (
+            r"中信证券研究部\s*(20\d{2})[./\-年]\s*(\d{1,2})[./\-月]\s*(\d{1,2})\s*日?",
+            r"策略聚焦\s*[｜|]\s*(20\d{2})[./\-]\s*(\d{1,2})[./\-]\s*(\d{1,2})",
+        ):
+            m = re.search(pattern, text)
+            if m:
+                try:
+                    return date(int(m[1]), int(m[2]), int(m[3])).isoformat()
+                except ValueError:
+                    continue
+    if pages:
+        for line in pages[0].splitlines():
+            if any(skip in line for skip in ("下载", "截至", "截止")):
+                continue
+            m = re.search(
+                r"(?<!\d)(20\d{2})(?:[./\-](\d{1,2})[./\-](\d{1,2})|年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日)(?!\d)",
+                line,
+            )
+            if m:
+                y = int(m[1])
+                mo = int(m[2] or m[4])
+                d = int(m[3] or m[5])
+                try:
+                    return date(y, mo, d).isoformat()
+                except ValueError:
+                    continue
+    return None
+
+
+def manual_identity(filename: str, *, pdf_bytes: bytes | None = None) -> dict[str, str | None] | None:
     """Experience 5: Native filename recognizer for manual Google Drive PDF uploads (e.g. 中信/兴业/中金)."""
     if not filename.lower().endswith(".pdf") or non_pdf_suffix(filename) or any(c in filename for c in "/\\"):
         return None
@@ -176,19 +215,23 @@ def manual_identity(filename: str) -> dict[str, str] | None:
         return None
     stem = filename[:-4].strip()
 
-    # Pattern A: 中信原生格式 e.g. "A股策略聚焦 20261124 - 化债落地..." or "每周市场策略聚焦 20261124：..."
+    # Pattern A: 中信原生格式 e.g. "A股策略聚焦 20261124 - ..." 或省略日期 "A股策略聚焦—..."
     citic_native = re.fullmatch(
-        r"(?:亮马桥策略聚焦|A股策略聚焦|每周市场策略聚焦)\s*(\d{8})\s*[-‐‑‒–—―－:：]+\s*(.+)",
+        r"(?:(?:\d{4}\s*年\s*\d{1,2}\s*月\s*)?(?:亮马桥策略聚焦|A股策略聚焦)|每周市场策略聚焦)\s*(\d{8})?\s*[-‐‑‒–—―－:：]+\s*(.+)",
         stem,
     )
     if citic_native and citic_native[2].strip():
-        day = datetime.strptime(citic_native[1], "%Y%m%d").date()
+        report_date = (
+            datetime.strptime(citic_native[1], "%Y%m%d").date().isoformat()
+            if citic_native[1]
+            else (extract_pdf_cover_date(pdf_bytes) if pdf_bytes is not None else None)
+        )
         return {
             "broker": "中信证券",
             "series": "A股策略聚焦",
             "series_role": "flagship",
             "title": citic_native[2].strip(),
-            "report_date": day.isoformat(),
+            "report_date": report_date,
         }
 
     # Pattern B: "<券商名>-<日期>-<标题>.pdf" or "<券商名>-<标题>-<日期>.pdf"

@@ -97,6 +97,18 @@ class TestEquityReportScope(unittest.TestCase):
         self.assertEqual(m1_nospace["broker"], "中信证券")
         self.assertEqual(m1_nospace["report_date"], "2026-11-22")
 
+        # Date-less CITIC native upload resolves truthy identity on filename scan and cover date from PDF bytes
+        m1_nodate = manual_identity("A股策略聚焦—历史最快调整后的应对.pdf")
+        self.assertEqual(m1_nodate["broker"], "中信证券")
+        self.assertEqual(m1_nodate["series"], "A股策略聚焦")
+        self.assertEqual(m1_nodate["title"], "历史最快调整后的应对")
+        self.assertIsNone(m1_nodate["report_date"])
+        from unittest.mock import patch
+        from scripts import report_scope as eq_scope
+        with patch.object(eq_scope, "extract_pdf_cover_date", return_value="2026-11-29"):
+            m1_cover = manual_identity("A股策略聚焦—历史最快调整后的应对.pdf", pdf_bytes=b"%PDF-dummy")
+        self.assertEqual(m1_cover["report_date"], "2026-11-29")
+
         m2 = manual_identity("国联民生证券-20261128-把握跨年配置窗口.pdf")
         self.assertEqual(m2["broker"], "国联民生证券")
         self.assertEqual(m2["report_date"], "2026-11-28")
