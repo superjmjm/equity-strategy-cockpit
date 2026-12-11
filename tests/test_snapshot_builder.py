@@ -495,7 +495,7 @@ class TestSnapshotBuilder(unittest.TestCase):
         ht_curr["market_stance_slot"]["self_declared_shift"] = "turn_more_positive"
         ht_curr["market_stance_slot"]["marginal_shift_note"] = "上期主要观察宽基承接，本期判断短线反弹可期。"
 
-        # Case 3: Newly extracted report with matching compared_prev_report_id keeps its aligned note
+        # Case 3: Aligned same-tier style pivot keeps its note with shift_kind="style_pivot"
         sws_prev = _sample_report("sws_1121", "2026-11-21", "2026-11-23")
         sws_prev["broker"] = "申万宏源证券"
         sws_prev["series"] = "策略一周回顾展望"
@@ -506,11 +506,25 @@ class TestSnapshotBuilder(unittest.TestCase):
         sws_curr["series"] = "策略一周回顾展望"
         sws_curr["compared_prev_report_id"] = "sws_1121"
         sws_curr["market_stance_slot"]["stance_tier"] = "structural_bull"
-        sws_curr["market_stance_slot"]["self_declared_shift"] = "turn_more_positive"
-        sws_curr["market_stance_slot"]["marginal_shift_note"] = "上期等春季反弹，本期判断年内反弹可展开。"
+        sws_curr["market_stance_slot"]["self_declared_shift"] = "pivot_style_or_structure"
+        sws_curr["market_stance_slot"]["marginal_shift_note"] = "维持结构偏多，主线由高拥挤算力切换至内需消费。"
 
-        reports = [csc_prev, csc_flow, csc_curr, ht_prev, ht_flow, ht_curr, sws_prev, sws_curr]
-        profiles = compute_broker_profiles(reports, ["2026-11-23", "2026-11-30"], market["hs300_history"])
+        # Case 4: Same-tier turn_more_positive (e.g. W50 GF Securities: 结构偏多 -> 结构偏多) MUST be filtered out
+        gf_prev = _sample_report("gf_1101", "2026-11-01", "2026-11-02")
+        gf_prev["broker"] = "广发证券"
+        gf_prev["series"] = "周末五分钟全知道"
+        gf_prev["market_stance_slot"]["stance_tier"] = "structural_bull"
+
+        gf_curr = _sample_report("gf_1206", "2026-12-06", "2026-11-30")
+        gf_curr["broker"] = "广发证券"
+        gf_curr["series"] = "周末五分钟全知道"
+        gf_curr["compared_prev_report_id"] = "gf_1101"
+        gf_curr["market_stance_slot"]["stance_tier"] = "structural_bull"
+        gf_curr["market_stance_slot"]["self_declared_shift"] = "turn_more_positive"
+        gf_curr["market_stance_slot"]["marginal_shift_note"] = "延续超跌修复判断，反弹概率略有上修但仍未确认趋势反转。"
+
+        reports = [csc_prev, csc_flow, csc_curr, ht_prev, ht_flow, ht_curr, sws_prev, sws_curr, gf_prev, gf_curr]
+        profiles = compute_broker_profiles(reports, ["2026-11-02", "2026-11-23", "2026-11-30"], market["hs300_history"])
         wk = aggregate_week_view("2026-11-30", "2026-11-23", reports, profiles, market)
         shifts_by_broker = {s["broker"]: s for s in wk["marginal_shifts"]}
 
@@ -528,10 +542,35 @@ class TestSnapshotBuilder(unittest.TestCase):
         # Huatai unchanged tier + unaligned self_declared_shift is suppressed
         self.assertNotIn("华泰证券", shifts_by_broker)
 
-        # SWS aligned anchor keeps its LLM marginal_shift_note
+        # GF same-tier turn_more_positive (结构偏多 -> 结构偏多) is filtered out as noise
+        self.assertNotIn("广发证券", shifts_by_broker)
+
+        # SWS aligned style_pivot keeps its LLM marginal_shift_note and clean style_pivot badge
         self.assertIn("申万宏源证券", shifts_by_broker)
         self.assertTrue(shifts_by_broker["申万宏源证券"]["comparison_aligned"])
-        self.assertEqual(shifts_by_broker["申万宏源证券"]["summary"], "上期等春季反弹，本期判断年内反弹可展开。")
+        self.assertEqual(shifts_by_broker["申万宏源证券"]["shift_kind"], "style_pivot")
+        self.assertEqual(shifts_by_broker["申万宏源证券"]["signal_badge"], "↺ 结构切换")
+        self.assertEqual(shifts_by_broker["申万宏源证券"]["summary"], "维持结构偏多，主线由高拥挤算力切换至内需消费。")
+
+        # When Stage 3 explicitly rules is_genuine_shift=False on a non-cross-tier style_pivot, it is vetoed
+        import hashlib, json
+        w30_ids = sorted(r["report_id"] for r in reports if r["week_mon"] == "2026-11-30")
+        sig = hashlib.sha256(json.dumps(w30_ids).encode()).hexdigest()[:20]
+        fake_cache = {
+            sig: {
+                "executive_clash_summary": "测试",
+                "core_vs_all_divergence_note": "测试",
+                "verified_shifts": [
+                    {"broker": "申万宏源证券", "is_genuine_shift": False, "buy_side_interpretation": "换词不换意"},
+                    {"broker": "中信建投证券", "is_genuine_shift": False, "buy_side_interpretation": "跨档转向仍受客观档位变化保护"},
+                ],
+                "emergent_narratives": [],
+            }
+        }
+        wk_vetoed = aggregate_week_view("2026-11-30", "2026-11-23", reports, profiles, market, synthesis_cache=fake_cache)
+        vetoed_brokers = {s["broker"] for s in wk_vetoed["marginal_shifts"]}
+        self.assertNotIn("申万宏源证券", vetoed_brokers)
+        self.assertIn("中信建投证券", vetoed_brokers)
 
     def test_real_archive_w49_shifts_have_no_cross_series_contamination(self):
         snap = build_full_snapshot(run_stage3=False)
@@ -562,6 +601,20 @@ class TestSnapshotBuilder(unittest.TestCase):
         self.assertNotIn("未单独判断A股方向", tf["summary"])
 
         self.assertNotIn("华泰证券", shifts)
+
+    def test_real_archive_w50_has_no_same_tier_directional_shifts(self):
+        snap = build_full_snapshot(run_stage3=False)
+        # Across every week, no same-tier card may carry directional up/down badges
+        for w, wk in snap["weeks"].items():
+            for s in wk["marginal_shifts"]:
+                if s["from_label"] == s["to_label"]:
+                    self.assertEqual(s["shift_kind"], "style_pivot", f"{w} {s['broker']} same-tier non-pivot")
+                    self.assertEqual(s["signal_badge"], "↺ 结构切换", f"{w} {s['broker']} wrong badge")
+
+        if "2026-12-07" in snap["weeks"]:
+            w50 = {s["broker"]: s for s in snap["weeks"]["2026-12-07"]["marginal_shifts"]}
+            self.assertNotIn("广发证券", w50)
+            self.assertEqual(set(w50.keys()), {"华泰证券", "中信建投证券", "招商证券"})
 
     def test_store_imports_as_direct_sibling_module(self):
         """Running `python scripts/report_io.py` puts scripts/ (not repo root) on sys.path;

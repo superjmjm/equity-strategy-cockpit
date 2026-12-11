@@ -77,10 +77,13 @@ const App = (() => {
     if (!state.snapshot) return;
     Object.values(state.snapshot.weeks || {}).forEach((wk) => {
       (wk.marginal_shifts || []).forEach((s) => {
+        const shiftHeadline = s.shift_kind === "style_pivot" || s.from_label === s.to_label
+          ? `${s.broker}：维持${s.to_label} · 结构切换`
+          : `${s.broker}：${s.from_label} → ${s.to_label}`;
         state.lookup[s.id] = {
           id: s.id,
           type: "边际转向信号",
-          title: `${s.broker}：${s.from_label} → ${s.to_label}`,
+          title: shiftHeadline,
           summary: s.summary,
           broker: s.broker,
           report_title: s.report_title,
@@ -295,9 +298,10 @@ const App = (() => {
                 </div>
 
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 8px;border-radius:6px;background:var(--card);border:1px solid var(--card-border);font-size:12px;">
-                  <span style="color:var(--muted);text-decoration:line-through;">${esc(s.from_label)}</span>
-                  <span>→</span>
-                  <strong style="color:var(${s.direction === "bull" ? "--bull" : "--bear"});">${esc(s.to_label)}</strong>
+                  ${s.shift_kind === "style_pivot" || s.from_label === s.to_label
+                    ? `<strong style="color:var(--text);">维持${esc(s.to_label)}</strong><span style="color:var(--muted);">· 主线 / 风格切换</span>`
+                    : `<span style="color:var(--muted);text-decoration:line-through;">${esc(s.from_label)}</span><span>→</span><strong style="color:var(${s.direction === "bull" ? "--bull" : "--bear"});">${esc(s.to_label)}</strong>`
+                  }
                   ${idxStr}
                 </div>
 

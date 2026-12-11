@@ -386,17 +386,27 @@ def aggregate_week_view(
             note_aligned = legacy_prev_id == expected_prev_id
 
         tier_changed = prev_tier is not None and prev_tier != curr_tier
-        explicit_pivot = note_aligned and self_shift in (
-            "turn_more_positive",
-            "turn_more_cautious",
-            "pivot_style_or_structure",
+        style_pivot = (
+            prev_tier is not None
+            and prev_tier == curr_tier
+            and note_aligned
+            and self_shift == "pivot_style_or_structure"
         )
-        if not (tier_changed or explicit_pivot):
+        initial_self_shift = (
+            prev_tier is None
+            and note_aligned
+            and self_shift in ("turn_more_positive", "turn_more_cautious", "pivot_style_or_structure")
+        )
+        if not (tier_changed or style_pivot or initial_self_shift):
             continue
 
+        shift_kind = "tier_change" if tier_changed else ("style_pivot" if style_pivot else "self_declared")
         curr_score = STANCE_META[curr_tier]["score"]
         prev_score = STANCE_META[prev_tier]["score"] if prev_tier else curr_score
-        if curr_score > prev_score or (not tier_changed and self_shift == "turn_more_positive"):
+        if style_pivot:
+            direction = "bull"
+            badge = "↺ 结构切换"
+        elif curr_score > prev_score or (not tier_changed and self_shift == "turn_more_positive"):
             direction = "bull"
             badge = "↑ 边际上调"
         elif curr_score < prev_score or (not tier_changed and self_shift == "turn_more_cautious"):
@@ -428,6 +438,12 @@ def aggregate_week_view(
         else:
             summary = st["thesis_summary"]
 
+        delta_preview = (
+            f"维持{STANCE_META[curr_tier]['short']} · 结构切换"
+            if style_pivot
+            else f"{STANCE_META[prev_tier]['short'] if prev_tier else '前期'} → {STANCE_META[curr_tier]['short']}"
+        )
+
         shifts.append({
             "id": f"shift-{rep['report_id'][:12]}",
             "broker": b,
@@ -435,6 +451,8 @@ def aggregate_week_view(
             "persona": prof.get("persona", "大势配置派"),
             "from_label": STANCE_META[prev_tier]["short"] if prev_tier else "前期基准",
             "to_label": STANCE_META[curr_tier]["short"],
+            "shift_kind": shift_kind,
+            "tier_changed": tier_changed,
             "direction": direction,
             "signal_badge": badge,
             "summary": summary,
@@ -453,7 +471,7 @@ def aggregate_week_view(
             "schema_preview": {
                 "level": "大势仓位定调",
                 "ddm": "全局多空权重",
-                "delta": f"{STANCE_META[prev_tier]['short'] if prev_tier else '前期'} → {STANCE_META[curr_tier]['short']}",
+                "delta": delta_preview,
                 "framework": rep.get("series", "策略周报"),
             },
         })
@@ -873,6 +891,15 @@ def aggregate_week_view(
             "verified_shifts": [],
             "emergent_narratives": [],
         }
+
+    # Honor Stage 3 verified_shifts veto for non-cross-tier candidates (e.g. same-tier wording tweaks)
+    s3_rejected = {
+        covered_broker(v.get("broker", "")) or v.get("broker", "")
+        for v in (synthesis.get("verified_shifts") or [])
+        if isinstance(v, dict) and v.get("is_genuine_shift") is False and v.get("broker")
+    }
+    if s3_rejected:
+        shifts = [s for s in shifts if s.get("tier_changed") or s["broker"] not in s3_rejected]
 
     return {
         "week_info": week_meta(target_week),
