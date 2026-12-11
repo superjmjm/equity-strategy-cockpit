@@ -416,7 +416,8 @@ def aggregate_week_view(
             direction = "bull"
             badge = "↺ 结构切换"
 
-        if note_aligned and st.get("marginal_shift_note"):
+        note_contradicts_tier = tier_changed and self_shift == "maintain_stance"
+        if note_aligned and st.get("marginal_shift_note") and not note_contradicts_tier:
             summary = st["marginal_shift_note"]
         elif prev_rep and prev_tier:
             prev_brief = (

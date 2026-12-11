@@ -616,6 +616,16 @@ class TestSnapshotBuilder(unittest.TestCase):
             self.assertNotIn("广发证券", w50)
             self.assertEqual(set(w50.keys()), {"华泰证券", "中信建投证券", "招商证券"})
 
+        if "2026-11-23" in snap["weeks"]:
+            w48 = {s["broker"]: s for s in snap["weeks"]["2026-11-23"]["marginal_shifts"]}
+            self.assertIn("2026-11-15", w48["中信建投证券"]["summary"])
+            self.assertNotIn("延续正文回引的11月初", w48["中信建投证券"]["summary"])
+
+        if "2026-10-19" in snap["weeks"]:
+            w43 = {s["broker"]: s for s in snap["weeks"]["2026-10-19"]["marginal_shifts"]}
+            self.assertIn("2026-10-15", w43["中金公司"]["summary"])
+            self.assertNotIn("本期延续此前", w43["中金公司"]["summary"])
+
     def test_store_imports_as_direct_sibling_module(self):
         """Running `python scripts/report_io.py` puts scripts/ (not repo root) on sys.path;
         `import store` must succeed without `scripts` package on sys.path."""
