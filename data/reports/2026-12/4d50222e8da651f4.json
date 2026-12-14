@@ -1,0 +1,347 @@
+{
+  "broker": "天风证券",
+  "series": "A股策略周报",
+  "series_role": "flagship",
+  "title": "A股策略周报：中央经济工作会议部署2027年经济工作",
+  "report_date": "2026-12-13",
+  "week_mon": "2026-12-14",
+  "is_core": false,
+  "report_id": "4d50222e8da651f4853f2880bbcf9d92c3fb16fb2830fbb851ca7c3aaec678ce",
+  "total_pages": 11,
+  "report_meta": {
+    "archetype": "regular_periodic",
+    "one_line_takeaway": "延续“冬藏待春，防守反击”：以AI科技为主线，兼顾经济逐步修复下的周期机会和连年跑输行业的反转机会。"
+  },
+  "market_stance_slot": {
+    "evidence_pids": [
+      "P10-S2",
+      "P10-S3"
+    ],
+    "index_target": null,
+    "marginal_shift_note": "较上期仍是结构性偏多，AI主线、周期后半段机会和低位反转思路均延续，仍未给出明确仓位指引。",
+    "position_guidance": "unspecified",
+    "self_declared_shift": "maintain_stance",
+    "stance_tier": "structural_bull",
+    "thesis_summary": "作者判断牛市主线有望延续强势，配置上以AI科技为主，同时关注周期后半段和低位行业轮动，并未主张全面进攻。",
+    "vote_eligible": true,
+    "evidence": [
+      {
+        "pid": "P10-S2",
+        "page": 10,
+        "heading": "3. 行业配置建议：冬藏待春，防守反击",
+        "text": "3. 行业配置建议：冬藏待春，防守反击",
+        "truncated": false
+      },
+      {
+        "pid": "P10-S3",
+        "page": 10,
+        "heading": "3. 行业配置建议：冬藏待春，防守反击",
+        "text": "根据经济复苏与市场流动性，可以把投资主线降维为三个方向： 1）AI 产业革命带来的算\n力、存力、电力及应用的科技主线机会， 2）内外共振，经济逐步修复，牛市主线风格\n“强者恒强” ，但周期后半段易有所表现， 3）赔率思维，即考虑风格轮动、底部反转的\n可能性。连续三年跑输但第四年跑赢概率较大的行业有食品饮料、农林牧渔、社会服务、\n医药生物。AI 产业趋势的进展取决于 AI 应用端和消费端的突破，重视 AI 巨头的布局。",
+        "truncated": false
+      }
+    ]
+  },
+  "ddm_driver_slots": {
+    "earnings_macro_slot": {
+      "canonical_topic": "other_specific_driver",
+      "claim_summary": "作者以“内外共振、经济逐步修复”为基准判断，据此关注周期后半段的表现机会，但未给出A股盈利增速预测。",
+      "direction": "bullish_support",
+      "evidence_pids": [
+        "P10-S3"
+      ],
+      "vote_eligible": true,
+      "evidence": [
+        {
+          "pid": "P10-S3",
+          "page": 10,
+          "heading": "3. 行业配置建议：冬藏待春，防守反击",
+          "text": "根据经济复苏与市场流动性，可以把投资主线降维为三个方向： 1）AI 产业革命带来的算\n力、存力、电力及应用的科技主线机会， 2）内外共振，经济逐步修复，牛市主线风格\n“强者恒强” ，但周期后半段易有所表现， 3）赔率思维，即考虑风格轮动、底部反转的\n可能性。连续三年跑输但第四年跑赢概率较大的行业有食品饮料、农林牧渔、社会服务、\n医药生物。AI 产业趋势的进展取决于 AI 应用端和消费端的突破，重视 AI 巨头的布局。",
+          "truncated": false
+        }
+      ]
+    },
+    "liquidity_chip_slot": null,
+    "policy_risk_slot": null
+  },
+  "style_slots": {
+    "size_style_slot": null,
+    "valuation_style_slot": {
+      "evidence_pids": [
+        "P10-S3"
+      ],
+      "preference": "growth_tech",
+      "rationale": "AI科技是明确主线，作者判断牛市主线风格有望“强者恒强”；同时关注周期和低位轮动，并未判断风格将全面切换。",
+      "vote_eligible": true,
+      "evidence": [
+        {
+          "pid": "P10-S3",
+          "page": 10,
+          "heading": "3. 行业配置建议：冬藏待春，防守反击",
+          "text": "根据经济复苏与市场流动性，可以把投资主线降维为三个方向： 1）AI 产业革命带来的算\n力、存力、电力及应用的科技主线机会， 2）内外共振，经济逐步修复，牛市主线风格\n“强者恒强” ，但周期后半段易有所表现， 3）赔率思维，即考虑风格轮动、底部反转的\n可能性。连续三年跑输但第四年跑赢概率较大的行业有食品饮料、农林牧渔、社会服务、\n医药生物。AI 产业趋势的进展取决于 AI 应用端和消费端的突破，重视 AI 巨头的布局。",
+          "truncated": false
+        }
+      ]
+    }
+  },
+  "sector_allocation_slot": {
+    "overweight_lines": [
+      {
+        "canonical_narrative": "ai_compute_semicon_autonomy",
+        "catalyst_logic": "将算力、存储和配套电力纳入AI科技主线，关注AI产业扩张带来的基础设施机会。",
+        "evidence_pids": [
+          "P10-S3"
+        ],
+        "raw_theme_phrase": "算力、存力、电力",
+        "sw_level1_list": [
+          "电子",
+          "通信",
+          "电力设备"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P10-S3",
+            "page": 10,
+            "heading": "3. 行业配置建议：冬藏待春，防守反击",
+            "text": "根据经济复苏与市场流动性，可以把投资主线降维为三个方向： 1）AI 产业革命带来的算\n力、存力、电力及应用的科技主线机会， 2）内外共振，经济逐步修复，牛市主线风格\n“强者恒强” ，但周期后半段易有所表现， 3）赔率思维，即考虑风格轮动、底部反转的\n可能性。连续三年跑输但第四年跑赢概率较大的行业有食品饮料、农林牧渔、社会服务、\n医药生物。AI 产业趋势的进展取决于 AI 应用端和消费端的突破，重视 AI 巨头的布局。",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "ai_application_smart_hardware",
+        "catalyst_logic": "应用端和消费端能否突破，是验证AI产业趋势能否继续推进的关键；作者提示重视AI巨头的布局。",
+        "evidence_pids": [
+          "P10-S3"
+        ],
+        "raw_theme_phrase": "应用端和消费端",
+        "sw_level1_list": [
+          "计算机",
+          "电子"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P10-S3",
+            "page": 10,
+            "heading": "3. 行业配置建议：冬藏待春，防守反击",
+            "text": "根据经济复苏与市场流动性，可以把投资主线降维为三个方向： 1）AI 产业革命带来的算\n力、存力、电力及应用的科技主线机会， 2）内外共振，经济逐步修复，牛市主线风格\n“强者恒强” ，但周期后半段易有所表现， 3）赔率思维，即考虑风格轮动、底部反转的\n可能性。连续三年跑输但第四年跑赢概率较大的行业有食品饮料、农林牧渔、社会服务、\n医药生物。AI 产业趋势的进展取决于 AI 应用端和消费端的突破，重视 AI 巨头的布局。",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "other_emergent_theme",
+        "catalyst_logic": "以连续三年跑输、第四年相对跑赢概率较大为筛选依据，关注低位轮动，不视为基本面反转已经确认。",
+        "evidence_pids": [
+          "P10-S3"
+        ],
+        "raw_theme_phrase": "食品饮料、农林牧渔",
+        "sw_level1_list": [
+          "食品饮料",
+          "农林牧渔"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P10-S3",
+            "page": 10,
+            "heading": "3. 行业配置建议：冬藏待春，防守反击",
+            "text": "根据经济复苏与市场流动性，可以把投资主线降维为三个方向： 1）AI 产业革命带来的算\n力、存力、电力及应用的科技主线机会， 2）内外共振，经济逐步修复，牛市主线风格\n“强者恒强” ，但周期后半段易有所表现， 3）赔率思维，即考虑风格轮动、底部反转的\n可能性。连续三年跑输但第四年跑赢概率较大的行业有食品饮料、农林牧渔、社会服务、\n医药生物。AI 产业趋势的进展取决于 AI 应用端和消费端的突破，重视 AI 巨头的布局。",
+            "truncated": false
+          }
+        ]
+      },
+      {
+        "canonical_narrative": "other_emergent_theme",
+        "catalyst_logic": "以连续三年跑输后的相对收益反转概率筛选机会，关注第四年的轮动表现，不视为基本面反转已经确认。",
+        "evidence_pids": [
+          "P10-S3"
+        ],
+        "raw_theme_phrase": "社会服务、医药生物",
+        "sw_level1_list": [
+          "社会服务",
+          "医药生物"
+        ],
+        "vote_eligible": true,
+        "evidence": [
+          {
+            "pid": "P10-S3",
+            "page": 10,
+            "heading": "3. 行业配置建议：冬藏待春，防守反击",
+            "text": "根据经济复苏与市场流动性，可以把投资主线降维为三个方向： 1）AI 产业革命带来的算\n力、存力、电力及应用的科技主线机会， 2）内外共振，经济逐步修复，牛市主线风格\n“强者恒强” ，但周期后半段易有所表现， 3）赔率思维，即考虑风格轮动、底部反转的\n可能性。连续三年跑输但第四年跑赢概率较大的行业有食品饮料、农林牧渔、社会服务、\n医药生物。AI 产业趋势的进展取决于 AI 应用端和消费端的突破，重视 AI 巨头的布局。",
+            "truncated": false
+          }
+        ]
+      }
+    ],
+    "cautious_lines": []
+  },
+  "data_nuggets_slot": [
+    {
+      "category": "meso_fundamental",
+      "chart_likely_on_page": true,
+      "evidence_pids": [
+        "P3-S4",
+        "P3-S5"
+      ],
+      "forward_implication": "关注工业品价格降温是否延续；剪刀差收窄本身不足以确认上下游盈利拐点。",
+      "metric_phrase": "11月PPI-CPI同比剪刀差由5.0个百分点收窄至4.7个百分点；PPI、CPI环比分别为-0.3%、-0.2%。",
+      "evidence": [
+        {
+          "pid": "P3-S4",
+          "page": 3,
+          "heading": "1. 国内：11 月 PPI 同比涨幅回落，进出口维持高增速 / 1.1. 11 月 CPI、PPI 同比涨幅收窄",
+          "text": "11 月 CPI、PPI 同比涨幅回落， PPI-CPI 剪刀差收窄。 11 月 CPI 同比 0.6%，前值 0.7%；环\n比-0.2%，前值持平。PPI 同比 5.3%，前值 5.7%；环比-0.3%，前值 0.7%。PPI-CPI 剪刀差自\n10 月的 5.0%收窄至 11 月的 4.7%。",
+          "truncated": false
+        },
+        {
+          "pid": "P3-S5",
+          "page": 3,
+          "heading": "1. 国内：11 月 PPI 同比涨幅回落，进出口维持高增速 / 1.1. 11 月 CPI、PPI 同比涨幅收窄",
+          "text": "图 1：PPI-CPI 剪刀差自 10 月的 5.0%收窄至 11 月的 4.7%",
+          "truncated": false
+        }
+      ],
+      "primary_page": 3
+    },
+    {
+      "category": "meso_fundamental",
+      "chart_likely_on_page": true,
+      "evidence_pids": [
+        "P6-S4",
+        "P6-S5"
+      ],
+      "forward_implication": "后续应分品类跟踪出口景气；电子信息类在高增长下减速，汽车则加速，这组数据不构成行业调仓建议。",
+      "metric_phrase": "11月自动数据处理设备出口同比由114.8%降至82.3%，汽车及底盘出口同比逆势由37.5%升至51.9%。",
+      "evidence": [
+        {
+          "pid": "P6-S4",
+          "page": 6,
+          "heading": "1. 国内：11 月 PPI 同比涨幅回落，进出口维持高增速 / 1.2. 11 月进出口维持高增长，但 出口增速边际回落",
+          "text": "出口方面， 11 月商品同比多数回落 ，同比及同比拉动来看， 1）电子信息产品类普遍回\n落，机电产品、高新技术产品、自动数据处理设备同比报 39.7%、57.3%、82.3%，10 月同\n比为 46.1% 、66.7%、114.8% 。2）汽车（包括底盘）出口回升， 11 月同比 51.9%，前值\n37.5%，出口拉动贡献值为 2.18%，前值 1.76%。3）资源品出口分化 。成品油、钢材、未锻\n轧铝及铝材同比 107.8%、12.1%、24.1%，10 月同比 93.4%、6.8%、38.7%，出口拉动贡献值\n",
+          "truncated": true
+        },
+        {
+          "pid": "P6-S5",
+          "page": 6,
+          "heading": "1. 国内：11 月 PPI 同比涨幅回落，进出口维持高增速 / 1.2. 11 月进出口维持高增长，但 出口增速边际回落",
+          "text": "图 11：11 月出口同比多数回落  图 12：电子信息产品类普遍回落",
+          "truncated": false
+        }
+      ],
+      "primary_page": 6
+    },
+    {
+      "category": "meso_fundamental",
+      "chart_likely_on_page": true,
+      "evidence_pids": [
+        "P7-S5",
+        "P7-S6",
+        "P7-S10",
+        "P8-S2"
+      ],
+      "forward_implication": "生产与出行高频不同向，需继续观察生产改善能否持续、客流能否企稳，不能据此认定经济活动全面走强。",
+      "metric_phrase": "截至12月13日，工业生产腾落指数由82升至84；截至12月11日，一线城市地铁客运量MA7由4063万降至3776万人次。",
+      "evidence": [
+        {
+          "pid": "P7-S5",
+          "page": 7,
+          "heading": "1. 国内：11 月 PPI 同比涨幅回落，进出口维持高增速 / 1.3. 交运高频指标跟踪",
+          "text": "截至 2026/12/11，一线城市地铁客运量（ MA7）报 3776 万人次，较上周同期的 4063 万\n人次回落。",
+          "truncated": false
+        },
+        {
+          "pid": "P7-S6",
+          "page": 7,
+          "heading": "1. 国内：11 月 PPI 同比涨幅回落，进出口维持高增速 / 1.3. 交运高频指标跟踪",
+          "text": "图 15：一线城市地铁客运量",
+          "truncated": false
+        },
+        {
+          "pid": "P7-S10",
+          "page": 7,
+          "heading": "1. 国内：11 月 PPI 同比涨幅回落，进出口维持高增速 / 1.4. 普林格同步高频指标跟踪 / 1.4.1. 工业生产腾落指数",
+          "text": "截至 2026/12/13 ，工业生产腾落指数为 84，上一期为 82。从分项上看，山东地炼、纯\n碱、轮胎回升，唐山高炉持平，涤纶长丝回落。 （甲醇、水泥当期未更新，记为 0） \n（我们编制了两类高频指标来监测经济活力，跟踪复工复产的情况，加强对普林格周期\n同步指标走势的把握：一是工业生产腾落指数，二是以高德拥堵延时指数为基础加工处\n理得到的主要工业城市加权拥堵延时指数与同比扩散指数。 ） \n仅供内部参考，请勿外传",
+          "truncated": false
+        },
+        {
+          "pid": "P8-S2",
+          "page": 8,
+          "heading": "1. 国内：11 月 PPI 同比涨幅回落，进出口维持高增速 / 1.4. 普林格同步高频指标跟踪 / 1.4.1. 工业生产腾落指数",
+          "text": "图 16：工业生产腾落指数  图 17：工业生产腾落指数（分年度）",
+          "truncated": false
+        }
+      ],
+      "primary_page": 7
+    }
+  ],
+  "catalysts_slot": [
+    {
+      "event_title": "美联储利率决议",
+      "evidence_pids": [
+        "P9-S7",
+        "P9-S8",
+        "P9-S9"
+      ],
+      "scenario_impact": "截至2026年12月12日，CME隐含加息25个基点的概率为80.4%，维持利率的概率为19.6%；关注实际决议是否偏离市场定价，这不是作者的独立预测。",
+      "time_window": "2027年1月",
+      "evidence": [
+        {
+          "pid": "P9-S7",
+          "page": 9,
+          "heading": "2. 国际：美国 11 月 CPI 符合预期，美联储如期加息 25 个基点 / 2.1. 美国 11 月 CPI 环比表现符合预期",
+          "text": "据 CME“美联储观察” ，截至2026/12/12 ，美联储 2027 年 1 月加息 25 基点的概率为\n80.4%，维持现有利率的概率 为 19.6%。",
+          "truncated": false
+        },
+        {
+          "pid": "P9-S8",
+          "page": 9,
+          "heading": "2. 国际：美国 11 月 CPI 符合预期，美联储如期加息 25 个基点 / 2.1. 美国 11 月 CPI 环比表现符合预期",
+          "text": "图 21：CME 加息概率情况",
+          "truncated": false
+        },
+        {
+          "pid": "P9-S9",
+          "page": 9,
+          "heading": "2. 国际：美国 11 月 CPI 符合预期，美联储如期加息 25 个基点 / 2.1. 美国 11 月 CPI 环比表现符合预期",
+          "text": "资料来源：CME Group ，天风证券研究所",
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "golden_stocks_slot": [],
+  "risk_invalidator_slot": {
+    "risk_summary": "若AI应用端和消费端迟迟不能突破，AI主线的产业支撑将减弱；正文另提示地缘冲突、海外通胀持续性及流动性收紧超预期的风险。",
+    "evidence_pids": [
+      "P10-S3",
+      "P10-S8"
+    ],
+    "evidence": [
+      {
+        "pid": "P10-S3",
+        "page": 10,
+        "heading": "3. 行业配置建议：冬藏待春，防守反击",
+        "text": "根据经济复苏与市场流动性，可以把投资主线降维为三个方向： 1）AI 产业革命带来的算\n力、存力、电力及应用的科技主线机会， 2）内外共振，经济逐步修复，牛市主线风格\n“强者恒强” ，但周期后半段易有所表现， 3）赔率思维，即考虑风格轮动、底部反转的\n可能性。连续三年跑输但第四年跑赢概率较大的行业有食品饮料、农林牧渔、社会服务、\n医药生物。AI 产业趋势的进展取决于 AI 应用端和消费端的突破，重视 AI 巨头的布局。",
+        "truncated": false
+      },
+      {
+        "pid": "P10-S8",
+        "page": 10,
+        "heading": "5. 风险提示",
+        "text": "地缘冲突超预期，海外通胀持续性超预期，流动性收紧超预期。",
+        "truncated": false
+      }
+    ]
+  },
+  "numeric_warnings": [],
+  "intercepted_slots": [],
+  "source_file": "6553128-天风证券-A股策略周报：中央经济工作会议部署2027年经济工作-261213.pdf",
+  "drive_file_id": "1bP9iSUwg74d-ZjU4kEBJchdTCnVGCjCx",
+  "listing_pages": 11,
+  "compared_prev_report_id": "ba2ce57dcb72c4c008716e6ee0d52a9025617c4a26cbd1795a840e5914918f36",
+  "compared_prev_date": "2026-12-06",
+  "compared_prev_series": "A股策略周报",
+  "compared_prev_title": "A股策略周报：冬藏待春，防守反击"
+}
