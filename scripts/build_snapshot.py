@@ -630,7 +630,7 @@ def aggregate_week_view(
 
             bull_text = (
                 "；".join(f"【{b.removesuffix('证券')}{'★' if is_core_broker(b) else ''}】{ln['catalyst_logic']}" for b, (_, ln) in ow_entries[:3])
-                if ow_entries else "本周暂无卖方将其列为首选超配主线。"
+                if ow_entries else "本周暂无符合计票条件的卖方推荐。"
             )
             bear_text = (
                 "；".join(f"【{b.removesuffix('证券')}{'★' if is_core_broker(b) else ''}】{ln['catalyst_logic']}" for b, (_, ln) in caut_entries[:3])

@@ -111,7 +111,7 @@ const App = (() => {
       });
       Object.entries(wk.sector_sources || {}).forEach(([id, src]) => {
         state.lookup[id] = {...src, id, title: src.phrase,
-          type: src.side === "ow" ? "超配原始条目" : "谨慎原始条目"};
+          type: src.side === "ow" ? "正向原始条目" : "谨慎原始条目"};
       });
       [...(wk.sector_matrix || []), ...(wk.sector_matrix_core || [])].forEach((sec) => {
         state.lookup[sec.id] = {
@@ -377,7 +377,7 @@ const App = (() => {
 
   /* ==================== TAB 2 RENDER ==================== */
   const inPool = row => state.pool === "all" || row.is_core;
-  const statusLabels = {ow:"超配", caut:"谨慎", mixed:"方向并存", related:"映射关联", pending:"待核原文", direct:"直接支持"};
+  const statusLabels = {conditional:"条件限定", observation:"观察线索", ow:"推荐", caut:"谨慎", mixed:"方向并存", related:"映射关联", pending:"待核原文", direct:"直接支持"};
 
   function sourceRows(wk, rows) {
     return rows.map(row => {
@@ -405,14 +405,14 @@ const App = (() => {
         <p class="section-desc">模型推演（全样本） · ${esc(n.cluster_title)} · ${esc(n.alpha_rationale)}</p></details>`;
     }).join("");
     box.innerHTML = `<h2 class="section-title">共识归属核对</h2>
-      <p class="section-desc">长段按原页原段补摘，证据不足仍可能少计。行业按券商去重，须有投票资格、明确方向及原文摘录支持。细分方向按所属行业汇总，含明确建议关注，不代表行业整体超配。方向并存、映射关联及待核原文均不计票。箭头为原条目方向，点击短语查证。</p>
+      <p class="section-desc">并列推荐按具体对象核对。条件限定包括特定账户、时点和模型筛选。行业按券商去重，须有投票资格、明确方向及原文摘录支持。细分方向按所属行业汇总，含明确建议关注，不代表行业整体超配。条件限定、观察线索、方向并存、映射关联和待核原文均不计票。箭头为原条目方向，点击短语查证。</p>
       <div class="audit-grid"><div><strong>周度主题 · 至少两家直接支持</strong>
       ${details || '<p class="section-desc">当前池暂无可核对的周度主题</p>'}</div>
       <div><strong>行业明细 · ${sectors.length} 个映射行业 · 分母 ${state.pool === "core" ? wk.broker_count_core : wk.broker_count_all} 家</strong>
       <div class="audit-sectors">${sectors.map(sw => {
         const parts = rows.filter(r => r.sw === sw);
         const count = key => parts.filter(r => r.status === key).length;
-        return `<details><summary>${esc(sw)} · 超配 ${count("ow")} · 谨慎 ${count("caut")} · 未计 ${parts.length-count("ow")-count("caut")}</summary>
+        return `<details><summary>${esc(sw)} · 推荐 ${count("ow")} · 谨慎 ${count("caut")} · 未计 ${parts.length-count("ow")-count("caut")}</summary>
           ${sourceRows(wk, parts)}</details>`;
       }).join("")}</div></div></div>`;
   }
@@ -566,7 +566,7 @@ const App = (() => {
         </div>
 
         <div class="subcard">
-          <div style="font-size:12px;font-weight:600;color:var(--bull);margin-bottom:4px;">↑ 推荐超配核心催化</div>
+          <div style="font-size:12px;font-weight:600;color:var(--bull);margin-bottom:4px;">↑ 推荐方向与核心催化</div>
           <div style="font-size:12px;line-height:1.55;">${esc(sec.bull_logic)}</div>
         </div>
 
