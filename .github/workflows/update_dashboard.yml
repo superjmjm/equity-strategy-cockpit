@@ -143,10 +143,13 @@ jobs:
           exit 1
 
   benchmark:
+    needs: [update]
     if: >-
+      always() && !cancelled() &&
       github.ref_name == github.event.repository.default_branch &&
       ((github.event_name == 'schedule' && vars.SCHEDULER != 'cloudflare' && github.event.schedule == '37 8 * * *') ||
-      (github.event_name == 'workflow_dispatch' && inputs.trigger_source == 'benchmark'))
+      (github.event_name == 'workflow_dispatch' &&
+      (inputs.trigger_source == 'benchmark' || (inputs.trigger_source == 'cloudflare' && !inputs.report_id))))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

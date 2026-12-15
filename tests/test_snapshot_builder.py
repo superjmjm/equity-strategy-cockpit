@@ -326,6 +326,82 @@ class TestSnapshotBuilder(unittest.TestCase):
         self.assertIn("2026-11-16", merged["sw_crowding_history"])
         self.assertIn("2026-11-20", merged["sw_crowding_history"])
 
+    def test_build_sw_crowding_series_never_substitutes_earlier_day_on_gap(self):
+        """Missing base session (e.g. 2026-12-04) must yield ret_5d_pct=None, NEVER earlier-day fallback (2026-12-03)."""
+        sectors = list(SW_L1_CODES.values())
+        cal_days = [
+            "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04",
+            "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",
+        ]
+        # Simulate Shenwan dropping 2026-12-02 and 2026-12-04
+        present_days = [d for d in cal_days if d not in ("2026-12-02", "2026-12-04")]
+        daily_amt = {d: {s: 100.0 for s in sectors} for d in present_days}
+        closes = {s: [(d, 1000.0) for d in present_days] for s in sectors}
+        # Exact Dec 3 & Dec 11 closes that previously produced bogus -2.25% / -5.91%
+        closes["基础化工"] = [(d, 3633.34 if d == "2026-12-03" else 3551.75) for d in present_days]
+        closes["电子"] = [(d, 6778.44 if d == "2026-12-03" else 6377.68) for d in present_days]
+
+        _, latest_missing, _ = build_sw_crowding_series(
+            daily_amt, closes, history_weeks=10, trading_days=cal_days
+        )
+        self.assertIsNone(latest_missing["基础化工"]["ret_5d_pct"])
+        self.assertIsNone(latest_missing["电子"]["ret_5d_pct"])
+
+        # Once exact 2026-12-04 closes are present (even with 2026-12-02 still missing), exact 5d returns match +2.55% / -2.13%
+        closes_fixed = {s: list(pts) for s, pts in closes.items()}
+        closes_fixed["基础化工"].append(("2026-12-04", 3463.47))
+        closes_fixed["电子"].append(("2026-12-04", 6516.32))
+        _, latest_fixed, _ = build_sw_crowding_series(
+            daily_amt, closes_fixed, history_weeks=10, trading_days=cal_days
+        )
+        self.assertEqual(latest_fixed["基础化工"]["ret_5d_pct"], 2.55)
+        self.assertEqual(latest_fixed["电子"]["ret_5d_pct"], -2.13)
+
+    def test_merge_market_snapshots_reconciles_ret_5d_and_preserves_closes(self):
+        cal_days = [
+            "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04",
+            "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",
+        ]
+        hs_hist = [{"date": d, "close": 4000.0} for d in cal_days]
+        existing = {
+            "as_of": "2026-12-11",
+            "hs300_as_of": "2026-12-11",
+            "sw_crowding_as_of": "2026-12-11",
+            "source_note": "实盘",
+            "hs300_latest": 4000.0,
+            "hs300_history": hs_hist,
+            "sw_crowding": {"基础化工": {"code": "801030.SI", "turnover_share_pct": 3.6, "crowding_percentile_3y": 11.8, "ret_5d_pct": -2.25}},
+            "sw_crowding_history": {
+                "2026-12-09": {"基础化工": {"code": "801030.SI", "turnover_share_pct": 4.0, "crowding_percentile_3y": 28.0, "ret_5d_pct": -1.75}},
+                "2026-12-11": {"基础化工": {"code": "801030.SI", "turnover_share_pct": 3.6, "crowding_percentile_3y": 11.8, "ret_5d_pct": -2.25}},
+            },
+            "sw_daily_closes": {
+                "2026-12-04": {"基础化工": 3463.47},
+            },
+        }
+        fresh = {
+            "as_of": "2026-12-11",
+            "hs300_as_of": "2026-12-11",
+            "sw_crowding_as_of": "2026-12-11",
+            "source_note": "实盘",
+            "hs300_latest": 4000.0,
+            "hs300_history": hs_hist,
+            "sw_crowding": {"基础化工": {"code": "801030.SI", "turnover_share_pct": 3.6, "crowding_percentile_3y": 11.8, "ret_5d_pct": None}},
+            "sw_crowding_history": {
+                "2026-12-11": {"基础化工": {"code": "801030.SI", "turnover_share_pct": 3.6, "crowding_percentile_3y": 11.8, "ret_5d_pct": None}},
+            },
+            "sw_daily_closes": {
+                "2026-12-09": {"基础化工": 3517.68},
+                "2026-12-11": {"基础化工": 3551.75},
+            },
+        }
+        merged = merge_market_snapshots(existing, fresh)
+        # 2026-12-04 survived from existing sw_daily_closes -> 2026-12-11 recomputed cleanly as +2.55%
+        self.assertEqual(merged["sw_crowding"]["基础化工"]["ret_5d_pct"], 2.55)
+        self.assertEqual(merged["sw_crowding_history"]["2026-12-11"]["基础化工"]["ret_5d_pct"], 2.55)
+        # 2026-12-02 is absent -> 2026-12-09 reconciled to None (no earlier-day fallback)
+        self.assertIsNone(merged["sw_crowding_history"]["2026-12-09"]["基础化工"]["ret_5d_pct"])
+
     def test_demo_snapshot_end_to_end(self):
         with patch("scripts.build_snapshot.load_all_reports", return_value=[]):
             snap = build_full_snapshot(run_stage3=False)
@@ -343,6 +419,14 @@ class TestSnapshotBuilder(unittest.TestCase):
         self.assertFalse(snap["demo_mode"])
         mb = snap["market_benchmark"]
         self.assertIsNotNone(mb["hs300_as_of"])
+        if "2026-12-07" in snap["weeks"]:
+            wk50 = snap["weeks"]["2026-12-07"]
+            if wk50["market_context"]["sw_crowding_as_of"] == "2026-12-11":
+                by_sw = {s["sw_name"]: s["ret_5d_pct"] for s in wk50["sector_matrix"]}
+                if "基础化工" in by_sw:
+                    self.assertEqual(by_sw["基础化工"], 2.55)
+                if "电子" in by_sw:
+                    self.assertEqual(by_sw["电子"], -2.13)
         self.assertIsNotNone(mb["sw_crowding_as_of"])
 
         for week_mon, wk in snap["weeks"].items():
