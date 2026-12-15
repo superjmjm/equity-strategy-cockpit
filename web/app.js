@@ -386,7 +386,7 @@ const App = (() => {
         return `<button class="link-btn" data-source="${esc(id)}">${src.side === "ow" ? "↑" : "↓"} ${esc(src.phrase)} ↗</button>`;
       }).join(" ");
       return `<div class="audit-line"><span class="pill">${statusLabels[row.status]}</span>
-        <strong>${esc(row.broker)}</strong> ${links}</div>`;
+        <strong>${esc(row.broker)}</strong> ${row.matched_subject ? "原文命中「" + esc(row.matched_subject) + "」" : ""} ${links}</div>`;
     }).join("");
   }
 
@@ -405,7 +405,7 @@ const App = (() => {
         <p class="section-desc">模型推演（全样本） · ${esc(n.cluster_title)} · ${esc(n.alpha_rationale)}</p></details>`;
     }).join("");
     box.innerHTML = `<h2 class="section-title">共识归属核对</h2>
-      <p class="section-desc">采用严格摘录口径，历史长段截断可能少计。行业按券商去重，须有投票资格、明确方向及原文摘录支持。细分方向按所属行业汇总。方向并存、映射关联及待核原文均不计票。箭头为原条目方向，点击短语查证。</p>
+      <p class="section-desc">长段按原页原段补摘，证据不足仍可能少计。行业按券商去重，须有投票资格、明确方向及原文摘录支持。细分方向按所属行业汇总，含明确建议关注，不代表行业整体超配。方向并存、映射关联及待核原文均不计票。箭头为原条目方向，点击短语查证。</p>
       <div class="audit-grid"><div><strong>周度主题 · 至少两家直接支持</strong>
       ${details || '<p class="section-desc">当前池暂无可核对的周度主题</p>'}</div>
       <div><strong>行业明细 · ${sectors.length} 个映射行业 · 分母 ${state.pool === "core" ? wk.broker_count_core : wk.broker_count_all} 家</strong>
@@ -808,10 +808,10 @@ const App = (() => {
           (ev) => `
           <div class="quote-box">
             <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
-              <strong class="mono" style="color:var(--text);">PDF 第 ${ev.page} 页 · 段号 [${esc(ev.pid)}]</strong>
+              <strong class="mono" style="color:var(--text);">${ev.context_only ? "仅供核对 · " : ev.supplemental ? "同段补摘 · " : ""}PDF 第 ${ev.page} 页 · 段号 [${esc(ev.pid)}]</strong>
               <span>${esc(ev.heading || "")}</span>
             </div>
-            <div>“${esc(ev.text)}${ev.truncated ? "…" : ""}”</div>
+            <div>“${ev.offset ? "…" : ""}${esc(ev.text)}${ev.truncated ? "…" : ""}”</div>
           </div>`
         )
         .join("") || `<div style="font-size:12px;color:var(--muted);">暂无关联原文段落</div>`;

@@ -14,6 +14,7 @@ from jsonschema import validate
 
 from .contract import STAGE1, STAGE2, STAGE3
 from .prompts import S1, S2, S3
+from .sector_evidence import windows
 from .source import context, index_pdf, select_chart_pages_base64
 
 DEFAULT_MODEL = "gpt-6.2-sol"
@@ -271,7 +272,7 @@ def finish_equity_report(meta: dict, index: dict, review: dict) -> dict:
             intercepted.append(f"{s_key}:no_valid_pids")
 
     # 4) Sector allocation lines (dedup + slice bounds)
-    def clean_sector_list(items: list[dict], limit: int) -> list[dict]:
+    def clean_sector_list(items: list[dict], limit: int, side: str) -> list[dict]:
         cleaned = []
         seen_keys = set()
         for raw_sec in items:
@@ -287,14 +288,19 @@ def finish_equity_report(meta: dict, index: dict, review: dict) -> dict:
             sec["sw_level1_list"] = sw_list
             sec["evidence_pids"] = pids
             sec["evidence"] = _hydrate_evidence(pids, by_pid, sec["raw_theme_phrase"])
+            if sec.get("vote_eligible") is True:
+                for ev in list(sec["evidence"]):
+                    if ev["truncated"]:
+                        for extra in windows(by_pid[ev["pid"]]["text"], sec, side):
+                            sec["evidence"].append(dict(extra, pid=ev["pid"], page=ev["page"]))
             cleaned.append(sec)
             if len(cleaned) >= limit:
                 break
         return cleaned
 
     sector_out = {
-        "overweight_lines": clean_sector_list(review["sector_allocation_slot"]["overweight_lines"], 6),
-        "cautious_lines": clean_sector_list(review["sector_allocation_slot"]["cautious_lines"], 4),
+        "overweight_lines": clean_sector_list(review["sector_allocation_slot"]["overweight_lines"], 6, "ow"),
+        "cautious_lines": clean_sector_list(review["sector_allocation_slot"]["cautious_lines"], 4, "caut"),
     }
 
     # 5) Data nuggets (max 3)
