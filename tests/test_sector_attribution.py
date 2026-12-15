@@ -60,6 +60,17 @@ class AttributionTest(unittest.TestCase):
                                               supporting_brokers=["中信证券", "华泰证券"])])
         self.assertEqual(len(attribute(cache, rows, sources)["emergent_narratives"]), 1)
 
+    def test_opposite_quote_and_unrelated_warning(self):
+        r = report("华泰证券", "电力设备", "不推荐电力设备")
+        ow, _, rows, _ = collect([r], report_priority)
+        self.assertFalse(ow)
+        self.assertEqual(rows[0]["status"], "pending")
+        r = report("华泰证券", "电力设备")
+        r["sector_allocation_slot"]["cautious_lines"] = report(
+            "华泰证券", "纯题材品种")["sector_allocation_slot"]["overweight_lines"]
+        ow, _, _, _ = collect([r], report_priority)
+        self.assertIn("华泰证券", ow["电力设备"])
+
     def test_excerpt_centering(self):
         text = "甲" * 320 + "电网 设备和6G" + "乙" * 180
         excerpt = _hydrate_evidence(["p"], {"p": dict(text=text, page=4)}, "电网设备和6G")[0]

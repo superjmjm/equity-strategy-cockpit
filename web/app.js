@@ -236,7 +236,7 @@ const App = (() => {
     const mc = weekMarketContext(wk);
     document.getElementById("clash-summary-banner").innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
-        <span class="pill tone-info">买方首席周度交锋提炼</span>
+        <span class="pill tone-info">买方周度综合 · 模型推演</span>
         <span style="font-size:12px;color:var(--muted);">覆盖当周 ${wk.report_count} 篇策略报告 · 沪深300 <strong class="mono">${esc(formatHs300Label(mc))}</strong> · 申万拥挤度 <strong class="mono">${esc(formatSwCrowdingDateLabel(mc))}</strong></span>
       </div>
       <div>${esc(syn.executive_clash_summary || "")}</div>
@@ -408,7 +408,7 @@ const App = (() => {
       <p class="section-desc">行业按券商去重，须有投票资格、明确方向及原文摘录支持。细分方向按所属行业汇总。方向并存、映射关联及待核原文均不计票。箭头为原条目方向，点击短语查证。</p>
       <div class="audit-grid"><div><strong>周度主题 · 至少两家直接支持</strong>
       ${details || '<p class="section-desc">当前池暂无可核对的周度主题</p>'}</div>
-      <div><strong>行业明细 · ${sectors.length} 个映射行业</strong>
+      <div><strong>行业明细 · ${sectors.length} 个映射行业 · 分母 ${state.pool === "core" ? wk.broker_count_core : wk.broker_count_all} 家</strong>
       <div class="audit-sectors">${sectors.map(sw => {
         const parts = rows.filter(r => r.sw === sw);
         const count = key => parts.filter(r => r.status === key).length;

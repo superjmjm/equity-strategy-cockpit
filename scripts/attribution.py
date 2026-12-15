@@ -34,6 +34,12 @@ def classify(sw, line, side):
     if not phrase or not quotes:
         return "pending"
     words = [w for w in (sw, *SUBJECTS.get(sw, ())) if w in phrase]
+    # A contradicted direction requires review, even if the label is literal.
+    opposing = ("不(?:再)?(?:推荐|看好|超配)|规避|低配|减配" if side == "ow"
+                else "不(?:再)?(?:规避|低配|减配)|超配|增配")
+    if any(re.search(rf"(?:{opposing})(?:配置)?{re.escape(w)}", q)
+           for w in words for q in quotes):
+        return "pending"
     if any(w in q for w in words for q in quotes):
         return "direct"
     # A literal directional statement can clarify a single narrow label.
@@ -74,7 +80,9 @@ def collect(reports, priority):
             top = max(priority(x[3])[:-1] for x in direct)
             selected = [x for x in direct if priority(x[3])[:-1] == top]
             reports_in_play = {x[3]["report_id"] for x in selected}
-            same = [x for x in items if x[3]["report_id"] in reports_in_play]
+            same = [x for x in items if x[3]["report_id"] in reports_in_play
+                    and (x[0] != "related" or (sw in norm(x[4].get("catalyst_logic"))
+                         and any(sw in q for q in excerpts(x[4]))))]
             if len({x[1] for x in same}) > 1:
                 status, selected = "mixed", same
             else:
@@ -108,7 +116,7 @@ def attribute(synthesis, rows, sources):
     for item in synthesis.get("emergent_narratives") or []:
         subject = re.split("[：:]", item["cluster_title"], 1)[0].strip()
         terms = (norm(subject),)
-        if re.search(r"电网(?:与电力)?设备|电力设备", subject):
+        if re.fullmatch(r"(?:算力用电与)?(?:电网(?:与电力)?设备|电力设备)", subject):
             subject, terms = "电网及电力设备", ("电网设备", "电力设备")
         if subject in ("网络和数据安全", "网络与数据安全"):
             terms = ("网络和数据安全", "网络与数据安全")
@@ -126,7 +134,7 @@ def attribute(synthesis, rows, sources):
                 grounded = any(t in norm(e.get("text")) for t in hits for e in src["evidence"])
                 if "mixed" in states and "ow" not in states:
                     status = "mixed"
-                elif grounded:
+                elif grounded and ("ow" in states or states == {"related"}):
                     status = "direct"
                 else:
                     status = "pending" if hits else "related"
