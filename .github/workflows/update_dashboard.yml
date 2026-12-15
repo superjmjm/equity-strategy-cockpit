@@ -101,6 +101,7 @@ jobs:
       - name: Run anchored two-pass + chart vision extraction
         id: extract
         env:
+          READING_LEDGER: equity
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6.2-sol' }}
         run: |
@@ -111,6 +112,7 @@ jobs:
 
       - name: Refresh Stage 3 weekly cross-broker synthesis cache and verify public bundle
         env:
+          READING_LEDGER: equity
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6.2-sol' }}
         run: python scripts/build_public.py "$RUNNER_TEMP/equity-proof" --run-stage3
@@ -141,6 +143,13 @@ jobs:
         run: |
           echo "::error::Partial batch completed. Successful reports were committed; failed items will retry next run."
           exit 1
+      - name: Archive private reading usage
+        if: always() && !cancelled()
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+        run: python -m engine.usage_ledger --flush
 
   benchmark:
     needs: [update]

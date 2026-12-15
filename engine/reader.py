@@ -73,30 +73,37 @@ def ask_openai(model: str, effort: str, stage: str, prompt: str, payload: dict, 
     else:
         user_content = encode(payload)
 
-    with OpenAI(timeout=300, max_retries=1) as client:
-        response = client.chat.completions.create(
-            model=model,
-            reasoning_effort=effort,
-            messages=[
-                {"role": "system", "content": prompt},
-                {"role": "user", "content": user_content},
-            ],
-            response_format={
-                "type": "json_schema",
-                "json_schema": {"name": stage, "strict": True, "schema": schema},
-            },
-        )
-    result = response.choices[0]
-    if result.finish_reason != "stop" or result.message.refusal:
-        raise ValueError(f"{stage} incomplete: {result.finish_reason}")
-    return json.loads(result.message.content), {
-        "request_id": response.id,
-        "model": response.model,
-        "requested_model": model,
-        "reasoning_effort": effort,
-        "vision_pages": [img["page"] for img in (images or [])],
-        "usage": response.usage.model_dump() if response.usage else None,
-    }
+    from contextlib import nullcontext
+    meter = nullcontext({})
+    if os.environ.get("READING_LEDGER") == "equity":
+        from .usage_ledger import observe
+        meter = observe(model, effort, stage, payload, schema, len(images or []), 1)
+    with meter as state:
+        with OpenAI(timeout=300, max_retries=1) as client:
+            response = client.chat.completions.create(
+                model=model,
+                reasoning_effort=effort,
+                messages=[
+                    {"role": "system", "content": prompt},
+                    {"role": "user", "content": user_content},
+                ],
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {"name": stage, "strict": True, "schema": schema},
+                },
+            )
+        state["response"] = response
+        result = response.choices[0]
+        if result.finish_reason != "stop" or result.message.refusal:
+            raise ValueError(f"{stage} incomplete: {result.finish_reason}")
+        return json.loads(result.message.content), {
+            "request_id": response.id,
+            "model": response.model,
+            "requested_model": model,
+            "reasoning_effort": effort,
+            "vision_pages": [img["page"] for img in (images or [])],
+            "usage": response.usage.model_dump() if response.usage else None,
+        }
 
 
 def open_cache(path: Path) -> sqlite3.Connection:
