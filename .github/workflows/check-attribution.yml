@@ -49,6 +49,7 @@ jobs:
             tab.set_viewport_size(dict(width=width,height=880))
             for pool in ['core','all']:
              tab.click('#btn-pool-'+pool)
+             assert tab.evaluate("document.body.scrollWidth") <= width
              print(width,pool,tab.locator('#sector-tbody tr').count(),tab.evaluate("document.body.scrollWidth"),tab.locator('#sector-audit').evaluate('(e)=>e.scrollWidth-e.clientWidth'))
            for week in tab.locator('#week-select option').evaluate_all('(os)=>os.map(o=>o.value)'):
             tab.select_option('#week-select',week)

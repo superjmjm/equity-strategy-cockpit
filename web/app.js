@@ -405,7 +405,7 @@ const App = (() => {
         <p class="section-desc">模型推演（全样本） · ${esc(n.cluster_title)} · ${esc(n.alpha_rationale)}</p></details>`;
     }).join("");
     box.innerHTML = `<h2 class="section-title">共识归属核对</h2>
-      <p class="section-desc">行业按券商去重，须有投票资格、明确方向及原文摘录支持。细分方向按所属行业汇总。方向并存、映射关联及待核原文均不计票。箭头为原条目方向，点击短语查证。</p>
+      <p class="section-desc">采用严格摘录口径，历史长段截断可能少计。行业按券商去重，须有投票资格、明确方向及原文摘录支持。细分方向按所属行业汇总。方向并存、映射关联及待核原文均不计票。箭头为原条目方向，点击短语查证。</p>
       <div class="audit-grid"><div><strong>周度主题 · 至少两家直接支持</strong>
       ${details || '<p class="section-desc">当前池暂无可核对的周度主题</p>'}</div>
       <div><strong>行业明细 · ${sectors.length} 个映射行业 · 分母 ${state.pool === "core" ? wk.broker_count_core : wk.broker_count_all} 家</strong>

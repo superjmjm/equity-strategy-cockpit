@@ -592,3 +592,4 @@ html, body {
 .audit-line {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:12px;}
 .audit-line .link-btn {white-space:normal;text-align:left;overflow-wrap:anywhere;}
 @media(max-width:760px){.audit-grid{grid-template-columns:1fr;}}
+.grid-sector-top > .card {min-width:0;overflow-wrap:anywhere;}
