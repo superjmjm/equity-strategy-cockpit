@@ -1,7 +1,7 @@
 """Ground industry votes and weekly model nominations in the archived lines."""
 from collections import defaultdict
 import re
-from engine.sector_evidence import SUBJECTS, norm, supported
+from engine.sector_evidence import SUBJECTS, norm, supported, candidates, intent
 
 from scripts.report_scope import covered_broker, is_core_broker
 
@@ -23,17 +23,45 @@ def classify(sw, line, side, *, expand=True):
     if any(re.search(rf"(?:{opposing})(?:配置)?{re.escape(w)}", q)
            for w in words for q in quotes):
         return "pending"
+    if side == "ow":
+        # A screen for individual names is not an industry allocation.
+        logic = norm(line.get("catalyst_logic"))
+        if (re.search(r"仅筛选|盈利.{0,6}提速潜力|列为.{0,12}盈利.{0,8}提速|等待.{0,6}财报验证", logic)
+                and any(re.search(r"盈利.{0,7}(?:提速|加速)|业绩.{0,7}加速", q) for q in quotes)
+                and not any(re.search(r"(?:超配|增配|推荐)[^。;]{0,22}" + re.escape(w), q)
+                            for w in candidates(sw, line) for q in quotes)):
+            return "observation"
     if expand and supported(sw, line, side, quotes):
         return "direct"
+    # Do not promote a mere occurrence, an account-specific idea or a
+    # forecast through the old phrase-only fallback.
+    kinds = {intent(q, w, side) for w in candidates(sw, line) for q in quotes if w in q}
+    if "direct" not in kinds:
+        if any(intent(norm(e["text"]), w, side) == "conditional"
+               for e in line["evidence"] if e.get("context_only") and e.get("page")
+               and e.get("pid") in (line.get("evidence_pids") or []) and e.get("text")
+               for w in candidates(sw, line)):
+            return "conditional"
+        if "conditional" in kinds:
+            return "conditional"
+        if "observation" in kinds and words:
+            return "observation"
     base = excerpts(dict(line, evidence=[e for e in line["evidence"] if not e.get("supplemental")]))
-    if any(w in q for w in words for q in base):
+    if (words and phrase in base and re.fullmatch(r"[A-Z0-9一-龥、/]{2,18}", phrase)
+            and not re.search(r"盈利|风险|涨幅|若|关注度|回顾|不推荐|谨慎|下跌|流入|观察", phrase)):
         return "direct"
-    # A literal directional statement can clarify a single narrow label.
-    verb = "超配|增配|推荐|看好" if side == "ow" else "低配|减配|规避|谨慎"
     if line.get("sw_level1_list") == [sw] and any(
-            re.search(rf"(?:^|[，。；：、])(?:{verb}){re.escape(sw)}", q) for q in base):
+            re.match(rf"^(?:超配|增配|推荐|看好){re.escape(sw)}$", q) for q in base) and side == "ow":
         return "direct"
     return "pending" if words else "related"
+
+
+def generic_warning(sw, item):
+    # A valuation screen on a subset is not a bearish industry call.
+    kind, side, _, _, line = item
+    return (kind == "related" and side == "caut"
+            and not any(intent(q, sw, "caut") == "direct" for q in excerpts(line)) and
+            bool(re.search(r"高估值|拥挤个股|重仓个股|纯题材", line.get("raw_theme_phrase", ""))))
 
 
 def collect(reports, priority):
@@ -53,8 +81,12 @@ def collect(reports, priority):
                                               if e.get("pid") and e.get("page") and norm(e.get("text"))
                                               and e["pid"] in (line.get("evidence_pids") or [])],
                                     summary=line.get("catalyst_logic", ""))
+                sources[sid]["limits"] = {}
                 for sw in dict.fromkeys(line.get("sw_level1_list") or []):
-                    grouped[sw, b].append((classify(sw, line, side), side, sid, r, line))
+                    kind = classify(sw, line, side)
+                    if kind in ("conditional", "observation"):
+                        sources[sid]["limits"][sw] = kind
+                    grouped[sw, b].append((kind, side, sid, r, line))
 
     votes = {"ow": defaultdict(dict), "caut": defaultdict(dict)}
     rows = []
@@ -72,6 +104,7 @@ def collect(reports, priority):
             # A newly recovered vote cannot silently resolve conflicting sides.
             if not any(classify(sw, x[4], x[1], expand=False) == "direct" for x in selected):
                 same = [x for x in items if x[3]["report_id"] in reports_in_play]
+            same = [x for x in same if not generic_warning(sw, x)]
             if len({x[1] for x in same}) > 1:
                 status, selected = "mixed", same
             else:
@@ -80,7 +113,8 @@ def collect(reports, priority):
         else:
             selected = items
             status = ("mixed" if len({x[1] for x in items}) > 1 else
-                      "pending" if any(x[0] == "pending" for x in items) else "related")
+                      next((k for k in ("conditional", "observation", "pending")
+                            if any(x[0] == k for x in items)), "related"))
         basis = None
         if status in ("ow", "caut"):
             basis = supported(sw, line, status, excerpts(line))
@@ -92,7 +126,7 @@ def collect(reports, priority):
 def stage3_input(sources):
     grouped = defaultdict(list)
     for s in sources.values():
-        if s["side"] == "ow" and s["phrase"] and s["evidence"]:
+        if s["side"] == "ow" and s["phrase"] and s["evidence"] and not s.get("limits"):
             grouped[s["broker"]].append(s["phrase"])
     return [dict(broker=b, overweights=sorted(set(v))) for b, v in sorted(grouped.items())]
 
@@ -130,14 +164,21 @@ def attribute(synthesis, rows, sources):
                     continue
                 hits = [t for t in terms if len(t) >= 2 and t in norm(src["phrase"])]
                 grounded = any(t in norm(e.get("text")) for t in hits for e in src["evidence"] if not e.get("context_only"))
-                if "mixed" in states and "ow" not in states:
+                reasons = {src.get("limits", {}).get(sw) for sw in item["sw_sectors"]}
+                topic_kinds = {intent(norm(e["text"]), t, "ow") for t in hits
+                               for e in src["evidence"] if t in norm(e["text"])}
+                if "direct" not in topic_kinds:
+                    reasons.update(topic_kinds)
+                if "conditional" in reasons or "observation" in reasons:
+                    status = "conditional" if "conditional" in reasons else "observation"
+                elif "mixed" in states and "ow" not in states:
                     status = "mixed"
                 elif grounded and ("ow" in states or states == {"related"}):
                     status = "direct"
                 else:
                     status = "pending" if hits else "related"
                 matches.setdefault(status, []).append(sid)
-            for status in ("direct", "pending", "mixed", "related"):
+            for status in ("direct", "conditional", "observation", "pending", "mixed", "related"):
                 if status in matches:
                     members.append(dict(broker=b, is_core=is_core_broker(b), status=status,
                                         ids=list(dict.fromkeys(matches[status]))))

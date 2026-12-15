@@ -1,0 +1,59 @@
+name: Allocation scope offline replay
+on:
+  push:
+    branches: [fix/equity-allocation-scope-20261215]
+    paths: [.github/workflows/check-allocation.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt playwright
+      - run: python -m unittest discover -s tests
+      - run: node --check web/app.js
+      - run: python scripts/build_public.py "$RUNNER_TEMP/production-check"
+      - run: git diff --exit-code -- data/reports data/synthesis_cache.json data/sector_evidence.json
+      - name: Verify evidence and status by pool in Chrome
+        run: |
+          python -m http.server 8793 --bind 127.0.0.1 --directory "$RUNNER_TEMP/production-check" >/dev/null 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
+              t=b.new_page()
+              errors=[]
+              t.on("pageerror",lambda e: errors.append(str(e)))
+              t.set_default_timeout(10000)
+              t.goto("http://127.0.0.1:8793/")
+              t.wait_for_selector("#sector-audit summary",state="attached")
+              t.click("#tab-sector")
+              t.select_option("#week-select","2026-12-14")
+              t.locator(".audit-sectors summary").filter(has_text="电力设备").click()
+              t.locator(".audit-sectors details[open] button").filter(has_text="电网设备和6G").first.click()
+              assert "申万宏源" in t.locator("#src-broker").inner_text()
+              assert "电网设备" in t.locator("#src-quotes-list").inner_text()
+              t.reload()
+              t.wait_for_selector("#sector-audit summary",state="attached")
+              t.click("#tab-sector")
+              t.select_option("#week-select","2026-12-07")
+              assert "条件限定" in t.locator(".audit-sectors").text_content()
+              assert "观察线索" in t.locator(".audit-sectors").text_content()
+              for width in [1400,390]:
+                  t.set_viewport_size(dict(width=width,height=880))
+                  for week in t.locator("#week-select option").evaluate_all("(os)=>os.map(o=>o.value)"):
+                      t.select_option("#week-select",week)
+                      for pool in ["core","all"]:
+                          t.click("#btn-pool-"+pool)
+                          assert t.evaluate("document.body.scrollWidth") <= width
+                          assert "undefined" not in t.locator("#sector-audit").text_content()
+              assert not errors,errors
+              print("Browser checks passed")
+          PY
