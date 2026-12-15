@@ -585,3 +585,11 @@ html, body {
   overflow-x: auto;
   margin: 0;
 }
+
+.audit-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px;font-size:13px;}
+.audit-grid > div {max-height:235px;overflow:auto;padding-right:6px;}
+#panel-sector summary {cursor:pointer;padding:7px 0;line-height:1.5;font-size:13px;border-bottom:1px solid var(--card-border);}
+.audit-line {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:12px;}
+.audit-line .link-btn {white-space:normal;text-align:left;overflow-wrap:anywhere;}
+@media(max-width:760px){.audit-grid{grid-template-columns:1fr;}}
+.grid-sector-top > .card {min-width:0;overflow-wrap:anywhere;}
