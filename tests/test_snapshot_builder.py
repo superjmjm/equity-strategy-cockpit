@@ -414,6 +414,35 @@ class TestSnapshotBuilder(unittest.TestCase):
         self.assertEqual(statuses.get("北方华创"), "crowded")
         self.assertEqual(statuses.get("先导智能"), "fresh")
 
+    def test_direct_shenwan_parser_uses_bargainsum_not_bargainamount(self):
+        from io import BytesIO
+        import json
+        from scripts.update_market import _fetch_sw_daily_rows
+
+        fake_payload = json.dumps(
+            {
+                "data": [
+                    {
+                        "bargaindate": "2026-12-11",
+                        "bargainamount": 109.29,  # 成交量（亿股），绝不能当成交额使用
+                        "bargainsum": 4232.73,    # 成交额（亿元）
+                        "closeindex": 6377.68,
+                    }
+                ]
+            }
+        ).encode("utf-8")
+
+        class _FakeResp(BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        with patch("urllib.request.urlopen", return_value=_FakeResp(fake_payload)):
+            rows = _fetch_sw_daily_rows(None, "801080")
+        self.assertEqual(rows, [("2026-12-11", 4232.73, 6377.68)])
+
     def test_real_archive_snapshot_has_no_future_market_leakage(self):
         snap = build_full_snapshot(run_stage3=False)
         self.assertFalse(snap["demo_mode"])
@@ -422,11 +451,13 @@ class TestSnapshotBuilder(unittest.TestCase):
         if "2026-12-07" in snap["weeks"]:
             wk50 = snap["weeks"]["2026-12-07"]
             if wk50["market_context"]["sw_crowding_as_of"] == "2026-12-11":
-                by_sw = {s["sw_name"]: s["ret_5d_pct"] for s in wk50["sector_matrix"]}
+                by_sw = {s["sw_name"]: s for s in wk50["sector_matrix"]}
                 if "基础化工" in by_sw:
-                    self.assertEqual(by_sw["基础化工"], 2.55)
+                    self.assertEqual(by_sw["基础化工"]["ret_5d_pct"], 2.55)
+                    self.assertEqual(by_sw["基础化工"]["turnover_share_pct"], 3.6)
                 if "电子" in by_sw:
-                    self.assertEqual(by_sw["电子"], -2.13)
+                    self.assertEqual(by_sw["电子"]["ret_5d_pct"], -2.13)
+                    self.assertEqual(by_sw["电子"]["turnover_share_pct"], 24.75)
         self.assertIsNotNone(mb["sw_crowding_as_of"])
 
         for week_mon, wk in snap["weeks"].items():

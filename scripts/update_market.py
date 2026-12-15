@@ -378,9 +378,9 @@ def _fetch_sw_daily_rows(ak, code: str) -> list[tuple[str, float, float]]:
             with urllib.request.urlopen(req, timeout=30, context=ctx) as resp:
                 rows = json.loads(resp.read().decode("utf-8")).get("data") or []
             return [
-                (str(x["bargaindate"])[:10], float(x["bargainamount"]), float(x["closeindex"]))
+                (str(x["bargaindate"])[:10], float(x["bargainsum"]), float(x["closeindex"]))
                 for x in rows
-                if x.get("bargaindate") and x.get("closeindex") is not None and x.get("bargainamount") is not None
+                if x.get("bargaindate") and x.get("closeindex") is not None and x.get("bargainsum") is not None
             ]
         except Exception as exc:
             last_exc = exc
