@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.attribution import attribute, collect, stage3_input
 from scripts.report_scope import CORE_BROKERS, ROLE_PRIORITY, covered_broker, infer_week_mon, is_core_broker, series_role_for
 from scripts.store import (
     DEMO_SEED_PATH,
@@ -549,28 +550,8 @@ def aggregate_week_view(
     ddm_claims.sort(key=lambda c: (-len(c["brokers_all"]), c["pillar"]))
 
     # 4) Sector x Narrative Crowding Matrix (1 vote per broker per SW sector)
-    def collect_sector_votes(rep_list: list[dict]):
-        ow_by_sec: dict[str, dict[str, tuple[dict, dict]]] = defaultdict(dict)
-        caut_by_sec: dict[str, dict[str, tuple[dict, dict]]] = defaultdict(dict)
-        for r in rep_list:
-            b = covered_broker(r["broker"]) or r["broker"]
-            alloc = r.get("sector_allocation_slot") or {}
-            for line in alloc.get("overweight_lines", []):
-                if not line.get("vote_eligible", True):
-                    continue
-                for sw in line.get("sw_level1_list", []):
-                    if b not in ow_by_sec[sw] or report_priority(r, True) > report_priority(ow_by_sec[sw][b][0], True):
-                        ow_by_sec[sw][b] = (r, line)
-            for line in alloc.get("cautious_lines", []):
-                if not line.get("vote_eligible", True):
-                    continue
-                for sw in line.get("sw_level1_list", []):
-                    if b not in caut_by_sec[sw] or report_priority(r, True) > report_priority(caut_by_sec[sw][b][0], True):
-                        caut_by_sec[sw][b] = (r, line)
-        return ow_by_sec, caut_by_sec
-
-    curr_ow, curr_caut = collect_sector_votes(week_reports)
-    prev_ow, _ = collect_sector_votes(prev_reports)
+    curr_ow, curr_caut, attribution, sources = collect(week_reports, report_priority)
+    prev_ow, _, _, _ = collect(prev_reports, report_priority)
 
     active_brokers_all = {covered_broker(r["broker"]) or r["broker"] for r in week_reports}
     active_brokers_core = {b for b in active_brokers_all if is_core_broker(b)}
@@ -580,118 +561,119 @@ def aggregate_week_view(
     sw_crowding_map, sw_crowding_as_of = resolve_sw_crowding_for_week(market_data, target_week)
 
     all_mentioned_sw = sorted(set(curr_ow.keys()) | set(curr_caut.keys()))
-    sector_matrix = []
-    for sw in all_mentioned_sw:
-        ow_brokers_all = set(curr_ow.get(sw, {}).keys())
-        ow_brokers_core = {b for b in ow_brokers_all if is_core_broker(b)}
-        prev_brokers_all = set(prev_ow.get(sw, {}).keys())
-        prev_brokers_core = {b for b in prev_brokers_all if is_core_broker(b)}
 
-        caut_brokers_all = set(curr_caut.get(sw, {}).keys())
-        caut_brokers_core = {b for b in caut_brokers_all if is_core_broker(b)}
+    def matrix(core):
+        sector_matrix = []
+        for sw in all_mentioned_sw:
+            ow_brokers_all = set(curr_ow.get(sw, {}).keys())
+            ow_brokers_core = {b for b in ow_brokers_all if is_core_broker(b)}
+            prev_brokers_all = set(prev_ow.get(sw, {}).keys())
+            prev_brokers_core = {b for b in prev_brokers_all if is_core_broker(b)}
 
-        cons_all = round((len(ow_brokers_all) / denom_all) * 100.0, 1)
-        cons_core = round((len(ow_brokers_core) / denom_core) * 100.0, 1)
-        # Net weekly marginal change: new overweights minus prev overweights minus cautious warnings
-        delta_all = len(ow_brokers_all) - len(prev_brokers_all) - (len(caut_brokers_all) if not prev_reports else 0)
-        delta_core = len(ow_brokers_core) - len(prev_brokers_core) - (len(caut_brokers_core) if not prev_reports else 0)
-        if prev_reports and caut_brokers_all and delta_all == 0:
-            delta_all = -len(caut_brokers_all)
-        if prev_reports and caut_brokers_core and delta_core == 0:
-            delta_core = -len(caut_brokers_core)
+            cons_all = round((len(ow_brokers_all) / denom_all) * 100.0, 1)
+            cons_core = round((len(ow_brokers_core) / denom_core) * 100.0, 1)
+            delta_all = len(ow_brokers_all) - len(prev_brokers_all)
+            delta_core = len(ow_brokers_core) - len(prev_brokers_core)
 
-        ow_entries = list(curr_ow.get(sw, {}).items())
-        caut_entries = list(curr_caut.get(sw, {}).items())
-        ow_entries.sort(key=lambda x: (0 if is_core_broker(x[0]) else 1, x[0]))
-        caut_entries.sort(key=lambda x: (0 if is_core_broker(x[0]) else 1, x[0]))
+            ow_entries = list(curr_ow.get(sw, {}).items())
+            caut_entries = list(curr_caut.get(sw, {}).items())
+            ow_entries.sort(key=lambda x: (0 if is_core_broker(x[0]) else 1, x[0]))
+            caut_entries.sort(key=lambda x: (0 if is_core_broker(x[0]) else 1, x[0]))
 
-        narratives = Counter(item[1][1]["canonical_narrative"] for item in ow_entries + caut_entries)
-        top_narr = narratives.most_common(1)[0][0] if narratives else "pure_sector_fundamental"
-        raw_phrases = list(dict.fromkeys(
-            item[1][1]["raw_theme_phrase"] for item in ow_entries + caut_entries if item[1][1].get("raw_theme_phrase")
-        ))[:6]
+            if core:
+                ow_entries = [x for x in ow_entries if is_core_broker(x[0])]
+                caut_entries = [x for x in caut_entries if is_core_broker(x[0])]
+                if not ow_entries and not caut_entries:
+                    continue
+            coverage, change = (cons_core, delta_core) if core else (cons_all, delta_all)
+            narratives = Counter(item[1][1]["canonical_narrative"] for item in ow_entries + caut_entries)
+            top_narr = narratives.most_common(1)[0][0] if narratives else "pure_sector_fundamental"
+            raw_phrases = list(dict.fromkeys(
+                item[1][1]["raw_theme_phrase"] for item in ow_entries + caut_entries if item[1][1].get("raw_theme_phrase")
+            ))[:6]
 
-        crowd_info = sw_crowding_map.get(sw) if sw_crowding_as_of else None
-        cpct = crowd_info.get("crowding_percentile_3y") if isinstance(crowd_info, dict) else None
-        if isinstance(cpct, (int, float)):
-            turnover_share = crowd_info.get("turnover_share_pct")
-            ret_5d = crowd_info.get("ret_5d_pct")
-            if cpct >= 75:
-                crowd_label = f"成交占比 {cpct}% 分位 · 偏拥挤预警"
-            elif cpct <= 35:
-                crowd_label = f"成交占比 {cpct}% 分位 · 低位筹码干净"
+            crowd_info = sw_crowding_map.get(sw) if sw_crowding_as_of else None
+            cpct = crowd_info.get("crowding_percentile_3y") if isinstance(crowd_info, dict) else None
+            if isinstance(cpct, (int, float)):
+                turnover_share = crowd_info.get("turnover_share_pct")
+                ret_5d = crowd_info.get("ret_5d_pct")
+                if cpct >= 75:
+                    crowd_label = f"成交占比 {cpct}% 分位 · 偏拥挤预警"
+                elif cpct <= 35:
+                    crowd_label = f"成交占比 {cpct}% 分位 · 低位筹码干净"
+                else:
+                    crowd_label = f"成交占比 {cpct}% 分位 · 适中健康"
+                sec_crowding_as_of = sw_crowding_as_of
             else:
-                crowd_label = f"成交占比 {cpct}% 分位 · 适中健康"
-            sec_crowding_as_of = sw_crowding_as_of
-        else:
-            cpct = None
-            turnover_share = None
-            ret_5d = None
-            crowd_label = None
-            sec_crowding_as_of = None
+                cpct = None
+                turnover_share = None
+                ret_5d = None
+                crowd_label = None
+                sec_crowding_as_of = None
 
-        if cons_all >= 45 and delta_all >= 0:
-            quad = "右上：强共识·升温主线"
-            qtone = "bull"
-        elif cons_all < 45 and delta_all > 0:
-            quad = "★ 左上：低共识·新升温Alpha"
-            qtone = "info"
-        elif cons_all >= 45 and delta_all < 0:
-            quad = "右下：强共识·分歧降温"
-            qtone = "warn"
-        else:
-            quad = "左下：低共识·规避降温"
-            qtone = "bear"
+            if coverage >= 45 and change >= 0:
+                quad = "右上：强共识·升温主线"
+                qtone = "bull"
+            elif coverage < 45 and change > 0:
+                quad = "★ 左上：低共识·新升温Alpha"
+                qtone = "info"
+            elif coverage >= 45 and change < 0:
+                quad = "右下：强共识·分歧降温"
+                qtone = "warn"
+            else:
+                quad = "左下：低共识·规避降温"
+                qtone = "bear"
 
-        lead_entry = (ow_entries or caut_entries)[0]
-        lead_b, (lead_rep, lead_line) = lead_entry
+            lead_entry = (ow_entries or caut_entries)[0]
+            lead_b, (lead_rep, lead_line) = lead_entry
 
-        bull_text = (
-            "；".join(f"【{b.removesuffix('证券')}{'★' if is_core_broker(b) else ''}】{ln['catalyst_logic']}" for b, (_, ln) in ow_entries[:3])
-            if ow_entries else "本周暂无卖方将其列为首选超配主线。"
-        )
-        bear_text = (
-            "；".join(f"【{b.removesuffix('证券')}{'★' if is_core_broker(b) else ''}】{ln['catalyst_logic']}" for b, (_, ln) in caut_entries[:3])
-            if caut_entries else "本周暂未见卖方明确提示兑现或规避。"
-        )
+            bull_text = (
+                "；".join(f"【{b.removesuffix('证券')}{'★' if is_core_broker(b) else ''}】{ln['catalyst_logic']}" for b, (_, ln) in ow_entries[:3])
+                if ow_entries else "本周暂无卖方将其列为首选超配主线。"
+            )
+            bear_text = (
+                "；".join(f"【{b.removesuffix('证券')}{'★' if is_core_broker(b) else ''}】{ln['catalyst_logic']}" for b, (_, ln) in caut_entries[:3])
+                if caut_entries else "本周暂未见卖方明确提示兑现或规避。"
+            )
 
-        sector_matrix.append({
-            "id": f"sec-{sw}",
-            "sw_name": sw,
-            "narrative_label": NARRATIVE_LABELS.get(top_narr, top_narr),
-            "short_label": f"{sw}·{raw_phrases[0][:6]}" if raw_phrases else sw,
-            "raw_themes": raw_phrases or [sw],
-            "consensus_all": cons_all,
-            "consensus_core": cons_core,
-            "count_ow_all": len(ow_brokers_all),
-            "count_ow_core": len(ow_brokers_core),
-            "delta_all": delta_all,
-            "delta_core": delta_core,
-            "crowding_pct": cpct,
-            "turnover_share_pct": turnover_share,
-            "ret_5d_pct": ret_5d,
-            "crowding_status": crowd_label,
-            "crowding_as_of": sec_crowding_as_of,
-            "quadrant": quad,
-            "quadrant_tone": qtone,
-            "weight_radius": min(18, 9 + len(ow_brokers_all) * 2),
-            "bull_logic": bull_text,
-            "bear_logic": bear_text,
-            "lead_broker": lead_b,
-            "report_id": lead_rep["report_id"],
-            "report_title": lead_rep["title"],
-            "report_date": lead_rep["report_date"],
-            "drive_file_id": lead_rep.get("drive_file_id"),
-            "evidence": lead_line.get("evidence", []),
-            "schema_preview": {
-                "level": "中观行业×叙事映射",
-                "ddm": f"申万一级：{sw}",
-                "delta": f"共识 {cons_all}% / 周边际 {delta_all:+d}家",
-                "framework": NARRATIVE_LABELS.get(top_narr, top_narr),
-            },
-        })
+            sector_matrix.append({
+                "id": f"sec-{target_week}-{int(core)}-{sw}",
+                "sw_name": sw,
+                "narrative_label": NARRATIVE_LABELS.get(top_narr, top_narr),
+                "short_label": f"{sw}·{raw_phrases[0][:6]}" if raw_phrases else sw,
+                "raw_themes": raw_phrases or [sw],
+                "consensus_all": cons_all,
+                "consensus_core": cons_core,
+                "count_ow_all": len(ow_brokers_all),
+                "count_ow_core": len(ow_brokers_core),
+                "delta_all": delta_all,
+                "delta_core": delta_core,
+                "crowding_pct": cpct,
+                "turnover_share_pct": turnover_share,
+                "ret_5d_pct": ret_5d,
+                "crowding_status": crowd_label,
+                "crowding_as_of": sec_crowding_as_of,
+                "quadrant": quad,
+                "quadrant_tone": qtone,
+                "weight_radius": min(18, 9 + len(ow_entries) * 2),
+                "bull_logic": bull_text,
+                "bear_logic": bear_text,
+                "lead_broker": lead_b,
+                "report_id": lead_rep["report_id"],
+                "report_title": lead_rep["title"],
+                "report_date": lead_rep["report_date"],
+                "drive_file_id": lead_rep.get("drive_file_id"),
+                "evidence": lead_line.get("evidence", []),
+                "schema_preview": {
+                    "level": "中观行业×叙事映射",
+                    "ddm": f"申万一级：{sw}",
+                    "delta": f"共识 {coverage}% / 周边际 {change:+d}家",
+                    "framework": NARRATIVE_LABELS.get(top_narr, top_narr),
+                },
+            })
 
-    sector_matrix.sort(key=lambda x: (-x["consensus_all"], -x["delta_all"]))
+        sector_matrix.sort(key=lambda x: (-x["consensus_core" if core else "consensus_all"], -x["delta_core" if core else "delta_all"]))
+        return sector_matrix
 
     # 5) Data Nuggets & Catalysts
     nuggets = []
@@ -867,10 +849,7 @@ def aggregate_week_view(
                 for s in shifts
             ],
             "ddm_Bull_vs_Bear": [{"side": c["side"], "pillar": c["pillar_label"], "brokers": c["brokers_all"], "claim": c["title"]} for c in ddm_claims],
-            "raw_sector_themes": [
-                {"broker": r["broker"], "overweights": [x["raw_theme_phrase"] for x in r.get("sector_allocation_slot", {}).get("overweight_lines", [])]}
-                for r in week_reports
-            ],
+            "raw_sector_themes": stage3_input(sources),
         }
         try:
             from engine.reader import synthesize_weekly
@@ -915,11 +894,14 @@ def aggregate_week_view(
             "sw_crowding_lagging": bool(sw_crowding_as_of and sw_crowding_as_of < target_week),
             "sw_crowding_available": sw_crowding_as_of is not None,
         },
-        "synthesis": synthesis,
+        "synthesis": attribute(synthesis, attribution, sources),
         "thermometer": thermometer,
         "marginal_shifts": shifts,
         "ddm_claims": ddm_claims,
-        "sector_matrix": sector_matrix,
+        "sector_matrix": matrix(False),
+        "sector_matrix_core": matrix(True),
+        "sector_attribution": attribution,
+        "sector_sources": sources,
         "data_nuggets": nuggets,
         "catalysts": catalysts,
         "golden_stocks": golden_stocks,

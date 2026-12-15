@@ -1,0 +1,24 @@
+name: Offline attribution and excerpt checks
+on:
+  push:
+    branches: [fix/equity-consensus-attribution-20261215]
+    paths: [.github/workflows/check-attribution.yml]
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.event.head_commit.message == 'Check equity consensus attribution'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - run: python -m unittest discover -s tests
+      - run: node --check web/app.js
+      - run: python scripts/build_public.py "$RUNNER_TEMP/production-check"
+      - run: git diff --exit-code -- data/reports data/synthesis_cache.json

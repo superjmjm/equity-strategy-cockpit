@@ -69,7 +69,9 @@ const App = (() => {
 
   function weekData() {
     if (!state.snapshot || !state.currentWeek) return null;
-    return state.snapshot.weeks[state.currentWeek] || null;
+    const wk = state.snapshot.weeks[state.currentWeek];
+    return state.pool === "core" && wk?.sector_matrix_core
+      ? {...wk, sector_matrix: wk.sector_matrix_core} : wk;
   }
 
   function rebuildLookup() {
@@ -107,7 +109,11 @@ const App = (() => {
           schema: c.schema_preview
         };
       });
-      (wk.sector_matrix || []).forEach((sec) => {
+      Object.entries(wk.sector_sources || {}).forEach(([id, src]) => {
+        state.lookup[id] = {...src, id, title: src.phrase,
+          type: src.side === "ow" ? "超配原始条目" : "谨慎原始条目"};
+      });
+      [...(wk.sector_matrix || []), ...(wk.sector_matrix_core || [])].forEach((sec) => {
         state.lookup[sec.id] = {
           id: sec.id,
           type: "中观行业主线",
@@ -370,9 +376,56 @@ const App = (() => {
   }
 
   /* ==================== TAB 2 RENDER ==================== */
+  const inPool = row => state.pool === "all" || row.is_core;
+  const statusLabels = {ow:"超配", caut:"谨慎", mixed:"方向并存", related:"映射关联", pending:"待核原文", direct:"直接支持"};
+
+  function sourceRows(wk, rows) {
+    return rows.map(row => {
+      const links = row.ids.map(id => {
+        const src = wk.sector_sources[id];
+        return `<button class="link-btn" data-source="${esc(id)}">${src.side === "ow" ? "↑" : "↓"} ${esc(src.phrase)} ↗</button>`;
+      }).join(" ");
+      return `<div class="audit-line"><span class="pill">${statusLabels[row.status]}</span>
+        <strong>${esc(row.broker)}</strong> ${links}</div>`;
+    }).join("");
+  }
+
+  function renderAudit(wk) {
+    const box = document.getElementById("sector-audit");
+    const rows = (wk.sector_attribution || []).filter(inPool);
+    const sectors = [...new Set(rows.map(r => r.sw))];
+    const syn = wk.synthesis || {};
+    const groups = [...(syn.emergent_narratives || []), ...(syn.narrative_leads || [])]
+      .map(n => ({...n, members:(n.members || []).filter(inPool)}))
+      .filter(n => n.members.length);
+    const details = groups.map(n => {
+      const count = n.members.filter(m => m.status === "direct").length;
+      return `<details><summary>${esc(n.subject)} · ${count} 家直接支持 · ${count >= 2 ? "共同主题" : "线索，未达两家"}</summary>
+        ${sourceRows(wk, n.members)}
+        <p class="section-desc">模型推演（全样本） · ${esc(n.cluster_title)} · ${esc(n.alpha_rationale)}</p></details>`;
+    }).join("");
+    box.innerHTML = `<h2 class="section-title">共识归属核对</h2>
+      <p class="section-desc">行业按券商去重，须有投票资格、明确方向及原文摘录支持。细分方向按所属行业汇总。方向并存、映射关联及待核原文均不计票。箭头为原条目方向，点击短语查证。</p>
+      <div class="audit-grid"><div><strong>周度主题 · 至少两家直接支持</strong>
+      ${details || '<p class="section-desc">当前池暂无可核对的周度主题</p>'}</div>
+      <div><strong>行业明细 · ${sectors.length} 个映射行业</strong>
+      <div class="audit-sectors">${sectors.map(sw => {
+        const parts = rows.filter(r => r.sw === sw);
+        const count = key => parts.filter(r => r.status === key).length;
+        return `<details><summary>${esc(sw)} · 超配 ${count("ow")} · 谨慎 ${count("caut")} · 未计 ${parts.length-count("ow")-count("caut")}</summary>
+          ${sourceRows(wk, parts)}</details>`;
+      }).join("")}</div></div></div>`;
+  }
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest("#panel-sector button[data-source]");
+    if (button) openSource(button.dataset.source);
+  });
+
   function renderSectorTab() {
     const wk = weekData();
     if (!wk) return;
+    renderAudit(wk);
     const list = wk.sector_matrix || [];
     if (!state.selectedSectorId || !list.some((x) => x.id === state.selectedSectorId)) {
       state.selectedSectorId = list[0]?.id || null;
@@ -498,12 +551,15 @@ const App = (() => {
         </div>
 
         <div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">自动收拢的卖方原生主题短语：</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">已计票的卖方原生主题短语</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${(sec.raw_themes || []).map((t) => `<span class="pill"># ${esc(t)}</span>`).join("")}
           </div>
         </div>
 
+        <details><summary>核对各家归属与原文</summary>
+          ${sourceRows(wk, (wk.sector_attribution || []).filter(r => inPool(r) && r.sw === sec.sw_name))}
+        </details>
         <div class="pill ${crowdTone}" style="justify-content:space-between;padding:8px 10px;">
           <span>${esc(crowdLabel)}</span>
           <strong class="mono">${esc(crowdText)}</strong>

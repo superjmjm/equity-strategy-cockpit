@@ -144,17 +144,24 @@ def _clean_pids(raw_pids: list[str], by_pid: dict[str, dict]) -> list[str]:
     return valid
 
 
-def _hydrate_evidence(pids: list[str], by_pid: dict[str, dict]) -> list[dict]:
+def _hydrate_evidence(pids: list[str], by_pid: dict[str, dict], phrase: str = "") -> list[dict]:
     result = []
     for pid in pids:
         p = by_pid[pid]
         txt = p["text"].strip()
+        start = 0
+        if phrase and len(txt) > 260:
+            # Keep a single contiguous quotation and the original page/paragraph.
+            terms = [t for t in re.split(r"[、，,（）()与和/\s]+", phrase) if len(t) >= 2]
+            hits = [m for t in terms if (m := re.search(r"\s*".join(map(re.escape, t)), txt, re.I))]
+            if hits and min(m.end() for m in hits) > 260:
+                start = min(len(txt) - 260, max(0, min(m.start() for m in hits) - 90))
         result.append(
             {
                 "pid": pid,
                 "page": p["page"],
                 "heading": p.get("heading", ""),
-                "text": txt[:260],
+                "text": txt[start:start + 260],
                 "truncated": len(txt) > 260,
             }
         )
@@ -279,7 +286,7 @@ def finish_equity_report(meta: dict, index: dict, review: dict) -> dict:
             sec = json.loads(encode(raw_sec))
             sec["sw_level1_list"] = sw_list
             sec["evidence_pids"] = pids
-            sec["evidence"] = _hydrate_evidence(pids, by_pid)
+            sec["evidence"] = _hydrate_evidence(pids, by_pid, sec["raw_theme_phrase"])
             cleaned.append(sec)
             if len(cleaned) >= limit:
                 break

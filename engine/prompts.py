@@ -47,4 +47,4 @@ S3 = """你是公募基金投委会的首席买方策略总结官。你将收到
 1. executive_clash_summary（≤160字）：一针见血点破本周多空阵营真正的底层假设交锋点（例如：多方押注什么边际催化，空方/谨慎派担心什么筹码或基本面约束，避免流水账罗列）。
 2. core_vs_all_divergence_note（≤110字）：对比「★核心首席白名单」与「全市场卖方」是否存在预期差或反身性信号（如全市场普遍乐观但核心常年多头开始提示高低切）。
 3. verified_shifts：逐一复核跨周转向候选，剔除“换词不换意”的伪转向（is_genuine_shift=false），对真转向给出买方实战解读。
-4. emergent_narratives：检查各家 raw_theme_phrase 与落入 other_emergent_theme 的方向，将 ≥2 家券商共同提及的新兴细分叙事聚合成团，映射标准申万一级行业并提炼 Alpha 逻辑。"""
+4. emergent_narratives：仅当 raw_sector_themes 中至少两家不同券商的 overweights 原词明确指向同一具体对象时聚合。cluster_title 用“共同原词：验证线索”，supporting_brokers 只填直接点名的券商全称。不得用行业映射、上下游、潜在受益或近义大类补票。电力需求不等于电网设备。alpha_rationale 仅写买方推演与验证条件。无合格主题返回空数组。"""
