@@ -1,0 +1,113 @@
+name: Isolated Astra R1 x3
+on:
+  push:
+    branches: [trial/astra-r1-20261215]
+    paths: [.github/workflows/astra-r1-x3.yml]
+permissions:
+  contents: read
+jobs:
+  isolated:
+    if: github.run_attempt == 1 && !github.event.created && !github.event.forced
+    runs-on: ubuntu-latest
+    timeout-minutes: 44
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Private comparison only
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+          PYTHONPATH: .:pilot/anchored
+        run: |
+          python -u - <<'PY'
+          import json,os,hashlib,time,gzip,io,sys
+          from scripts.report_io import drive_service
+          from googleapiclient.http import MediaIoBaseUpload
+          from openai import OpenAI
+          from jsonschema import validate
+          D=drive_service().files()
+          api=OpenAI(max_retries=0,timeout=800)
+          sol='gpt-6.2-sol'
+          astra='gpt-6.3-astra'
+          encode=lambda x:json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
+          sha=lambda raw:hashlib.sha256(raw).hexdigest()
+          def save(key,obj):
+              name='astra-r1-'+os.environ['GITHUB_RUN_ID']+'-'+key+'.json'
+              f=D.create(body={'name':name,'mimeType':'application/json'},fields='id,ownedByMe,shared').execute()
+              assert f['ownedByMe'] and not f.get('shared')
+              D.update(fileId=f['id'],media_body=MediaIoBaseUpload(io.BytesIO(encode(obj).encode()),mimetype='application/json')).execute(num_retries=2)
+              print('PRIVATE',key,f['id'])
+          def fail(t,e,tb):
+              print('STOP',t.__name__,getattr(e,'status_code',None),getattr(e,'code',None))
+              while tb:
+                  if tb.tb_frame.f_code.co_filename=='<stdin>': print('line',tb.tb_lineno)
+                  tb=tb.tb_next
+          sys.excepthook=fail
+          spent=0
+          def run(key,model,effort,stage,prompt,payload,schema,limit,images=(),known=0):
+              global spent,last_count
+              text=encode(payload)
+              inp=len(text.encode())+len(prompt.encode())+len(encode(schema).encode())+4096+len(images)*8192
+              if known: inp=min(inp,int(known*1.15)+3000)
+              factor=4 if model==sol else 1
+              reserve=(10*inp+40*limit)/factor
+              if spent+reserve>budget: print('BUDGET',key,spent,reserve);return None
+              content=text
+              if images:
+                  content=[dict(type='text',text=text)]
+                  for img in images:
+                      content.extend([dict(type='text',text=f"[附：原报告第 {img['page']} 页图表快照]"),dict(type='image_url',image_url=dict(url=img['data_url'],detail='high'))])
+              print('BEGIN',key,reserve)
+              t=time.monotonic()
+              resp=api.chat.completions.create(model=model,reasoning_effort=effort,max_completion_tokens=limit,messages=[dict(role='system',content=prompt),dict(role='user',content=content)],response_format=dict(type='json_schema',json_schema=dict(name=stage,strict=True,schema=schema)))
+              elapsed=round(time.monotonic()-t,2)
+              u=resp.usage.model_dump()
+              p=u['prompt_tokens'];o=u['completion_tokens'];d=u['prompt_tokens_details'] or {}
+              c=d.get('cached_tokens') or 0;w=d.get('cache_write_tokens')
+              if w is None:w=p-c
+              spent+=(8*(p-c-w)+0.4*c+10*w+40*o)/factor
+              last_count=p
+              choice=resp.choices[0]
+              print('USAGE',key,p,c,w,o,elapsed,round(spent),choice.finish_reason)
+              result=json.loads(choice.message.content) if choice.finish_reason=='stop' and not choice.message.refusal else None
+              save(key,dict(response=result,usage=u,model=resp.model,seconds=elapsed,effort=effort,request_id=resp.id,hash=sha(encode([stage,prompt,payload,schema]).encode()),finish=choice.finish_reason))
+              assert p<=inp and spent<=budget
+              if result is not None:validate(result,schema)
+              return result
+          budget=2260000
+          from engine import reader as R
+          from scripts import build_snapshot as B
+          from scripts.store import previous_issue_for
+          assert api.models.retrieve(astra).id==astra
+          reports=B.load_all_reports()
+          for j,prefix in [(3,"8dcbb5e5b45731ee")]:
+              row,=[r for r in reports if r['report_id'].startswith(prefix)]
+              raw=D.get_media(fileId=row['drive_file_id']).execute(num_retries=2)
+              assert sha(raw)==row['report_id']
+              meta={k:row[k] for k in ('broker','report_date','series','series_role','week_mon','is_core','title')}
+              prev=previous_issue_for(meta['broker'],meta['report_date'],reports,series=meta['series'],series_role=meta['series_role'],week_mon=meta['week_mon'])
+              assert prev['prev_report_id']==row['compared_prev_report_id']
+              ix=R.index_pdf(raw)
+              images=R.select_chart_pages_base64(raw,ix,max_pages=6)
+              print('PAGES',j,len(images))
+              packet=dict(report=meta,paragraphs=ix['paragraphs'])
+              key='stock'+str(j)
+              if spent>budget-1150000:break
+              first=run(key+'s1',sol,'medium','equity_stage1',R.S1,packet,R.STAGE1,36000,images,known=31466)
+              if not first:continue
+              packet.update(stage1_candidates=first['candidates'],stage1_chart_observations=first.get('chart_observations',[]),previous_issue_context=prev)
+              save(key+'input',dict(payload=packet,pages=[x['page'] for x in images]))
+              known=0;pair={}
+              for model in [sol,astra]:
+                  out=run(key+model.split('-')[-1],model,'high','equity_stage2',R.S2,packet,R.STAGE2,13500,known=known)
+                  known=last_count
+                  if out is None:break
+                  pair[model]=R.finish_equity_report(meta,ix,out)
+              if len(pair)==2:save(key+'pair',pair)
+          
+          PY
