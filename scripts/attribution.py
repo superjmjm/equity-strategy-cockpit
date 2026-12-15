@@ -1,34 +1,17 @@
 """Ground industry votes and weekly model nominations in the archived lines."""
 from collections import defaultdict
 import re
-import unicodedata
+from engine.sector_evidence import SUBJECTS, norm, supported
 
 from scripts.report_scope import covered_broker, is_core_broker
 
-# Only use within a mapping already proposed by the reader. Never fan out.
-SUBJECTS = {
-    "电力设备": ("电网设备", "光伏设备", "风电设备", "锂电池"),
-    "电子": ("半导体", "集成电路", "PCB", "消费电子"),
-    "机械设备": ("通用自动化", "机床", "工程机械"),
-    "基础化工": ("化工",), "医药生物": ("创新药", "医疗器械", "连锁药房"),
-    "交通运输": ("航运", "港口", "物流", "快递"),
-    "非银金融": ("券商", "保险"), "家用电器": ("家电",),
-    "有色金属": ("小金属", "贵金属"), "计算机": ("网络安全", "数据安全"),
-    "国防军工": ("军工",), "公用事业": ("火电", "水电", "核电"),
-}
-
-
-def norm(text):
-    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", text or "")).upper()
-
-
 def excerpts(line):
     return [norm(e["text"]) for e in line.get("evidence", [])
-            if e.get("pid") and e["pid"] in (line.get("evidence_pids") or [])
+            if not e.get("context_only") and e.get("pid") and e["pid"] in (line.get("evidence_pids") or [])
             and e.get("page") and norm(e.get("text"))]
 
 
-def classify(sw, line, side):
+def classify(sw, line, side, *, expand=True):
     phrase = norm(line.get("raw_theme_phrase"))
     quotes = excerpts(line)
     if not phrase or not quotes:
@@ -40,12 +23,15 @@ def classify(sw, line, side):
     if any(re.search(rf"(?:{opposing})(?:配置)?{re.escape(w)}", q)
            for w in words for q in quotes):
         return "pending"
-    if any(w in q for w in words for q in quotes):
+    if expand and supported(sw, line, side, quotes):
+        return "direct"
+    base = excerpts(dict(line, evidence=[e for e in line["evidence"] if not e.get("supplemental")]))
+    if any(w in q for w in words for q in base):
         return "direct"
     # A literal directional statement can clarify a single narrow label.
     verb = "超配|增配|推荐|看好" if side == "ow" else "低配|减配|规避|谨慎"
     if line.get("sw_level1_list") == [sw] and any(
-            re.search(rf"(?:^|[，。；：、])(?:{verb}){re.escape(sw)}", q) for q in quotes):
+            re.search(rf"(?:^|[，。；：、])(?:{verb}){re.escape(sw)}", q) for q in base):
         return "direct"
     return "pending" if words else "related"
 
@@ -61,7 +47,7 @@ def collect(reports, priority):
                     continue
                 sid = f'{r["report_id"]}-{side}-{i}'
                 sources[sid] = dict(broker=b, is_core=is_core_broker(b), side=side,
-                                    phrase=line.get("raw_theme_phrase", ""), report_title=r["title"],
+                                    industries=line.get("sw_level1_list", []), phrase=line.get("raw_theme_phrase", ""), report_title=r["title"],
                                     report_date=r["report_date"], drive_file_id=r.get("drive_file_id"),
                                     evidence=[e for e in line.get("evidence", [])
                                               if e.get("pid") and e.get("page") and norm(e.get("text"))
@@ -83,6 +69,9 @@ def collect(reports, priority):
             same = [x for x in items if x[3]["report_id"] in reports_in_play
                     and (x[0] != "related" or (sw in norm(x[4].get("catalyst_logic"))
                          and any(sw in q for q in excerpts(x[4]))))]
+            # A newly recovered vote cannot silently resolve conflicting sides.
+            if not any(classify(sw, x[4], x[1], expand=False) == "direct" for x in selected):
+                same = [x for x in items if x[3]["report_id"] in reports_in_play]
             if len({x[1] for x in same}) > 1:
                 status, selected = "mixed", same
             else:
@@ -92,7 +81,10 @@ def collect(reports, priority):
             selected = items
             status = ("mixed" if len({x[1] for x in items}) > 1 else
                       "pending" if any(x[0] == "pending" for x in items) else "related")
-        rows.append(dict(sw=sw, broker=b, is_core=is_core_broker(b), status=status,
+        basis = None
+        if status in ("ow", "caut"):
+            basis = supported(sw, line, status, excerpts(line))
+        rows.append(dict(sw=sw, matched_subject=basis, broker=b, is_core=is_core_broker(b), status=status,
                          ids=[x[2] for x in selected]))
     return votes["ow"], votes["caut"], rows, sources
 
@@ -113,6 +105,12 @@ def attribute(synthesis, rows, sources):
     for row in rows:
         for sid in row["ids"]:
             linked[sid][row["sw"]] = row["status"]
+    # Another theme from the same report may have won the industry slot.
+    # Check its own source and keep the mixed-direction veto.
+    mixed = {(r["broker"], r["sw"]) for r in rows if r["status"] == "mixed"}
+    for sid, src in sources.items():
+        for sw in src["industries"]:
+            linked[sid].setdefault(sw, "mixed" if (src["broker"], sw) in mixed else "related")
     for item in synthesis.get("emergent_narratives") or []:
         subject = re.split("[：:]", item["cluster_title"], 1)[0].strip()
         terms = (norm(subject),)
@@ -131,7 +129,7 @@ def attribute(synthesis, rows, sources):
                 if not states:
                     continue
                 hits = [t for t in terms if len(t) >= 2 and t in norm(src["phrase"])]
-                grounded = any(t in norm(e.get("text")) for t in hits for e in src["evidence"])
+                grounded = any(t in norm(e.get("text")) for t in hits for e in src["evidence"] if not e.get("context_only"))
                 if "mixed" in states and "ow" not in states:
                     status = "mixed"
                 elif grounded and ("ow" in states or states == {"related"}):

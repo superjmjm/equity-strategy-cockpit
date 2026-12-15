@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.restore_sector_evidence import restore
 from scripts.attribution import attribute, collect, stage3_input
 from scripts.report_scope import CORE_BROKERS, ROLE_PRIORITY, covered_broker, infer_week_mon, is_core_broker, series_role_for
 from scripts.store import (
@@ -909,7 +910,7 @@ def aggregate_week_view(
 
 
 def build_full_snapshot(*, run_stage3: bool = False) -> dict:
-    real_reports = load_all_reports()
+    real_reports = restore(load_all_reports())
     demo_mode = len(real_reports) == 0
     if demo_mode:
         if not DEMO_SEED_PATH.exists():
