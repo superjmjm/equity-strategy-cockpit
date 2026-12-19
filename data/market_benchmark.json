@@ -1,7 +1,7 @@
 {
-  "as_of": "2026-12-17",
+  "as_of": "2026-12-18",
   "hs300_as_of": "2026-12-18",
-  "sw_crowding_as_of": "2026-12-17",
+  "sw_crowding_as_of": "2026-12-18",
   "source_note": "申万宏源一级行业日度成交占比近3年历史分位 & 沪深300日线",
   "hs300_latest": 3990.7,
   "hs300_history": [
@@ -489,380 +489,192 @@
   "sw_crowding": {
     "农林牧渔": {
       "code": "801010.SI",
-      "turnover_share_pct": 1.28,
-      "crowding_percentile_3y": 66.5,
-      "ret_5d_pct": -1.53
+      "turnover_share_pct": 1.56,
+      "crowding_percentile_3y": 85.8,
+      "ret_5d_pct": -2.84
     },
     "基础化工": {
       "code": "801030.SI",
-      "turnover_share_pct": 3.64,
-      "crowding_percentile_3y": 13.2,
-      "ret_5d_pct": 0.3
+      "turnover_share_pct": 3.94,
+      "crowding_percentile_3y": 24.5,
+      "ret_5d_pct": 0.03
     },
     "钢铁": {
       "code": "801040.SI",
-      "turnover_share_pct": 0.33,
-      "crowding_percentile_3y": 9.6,
-      "ret_5d_pct": -0.26
+      "turnover_share_pct": 0.36,
+      "crowding_percentile_3y": 13.6,
+      "ret_5d_pct": -0.51
     },
     "有色金属": {
       "code": "801050.SI",
-      "turnover_share_pct": 3.44,
-      "crowding_percentile_3y": 19.3,
-      "ret_5d_pct": -0.04
+      "turnover_share_pct": 3.48,
+      "crowding_percentile_3y": 20.0,
+      "ret_5d_pct": 1.22
     },
     "电子": {
       "code": "801080.SI",
-      "turnover_share_pct": 25.51,
-      "crowding_percentile_3y": 86.5,
-      "ret_5d_pct": -1.2
+      "turnover_share_pct": 24.23,
+      "crowding_percentile_3y": 82.6,
+      "ret_5d_pct": 0.73
     },
     "家用电器": {
       "code": "801110.SI",
-      "turnover_share_pct": 2.15,
-      "crowding_percentile_3y": 83.2,
-      "ret_5d_pct": 0.28
+      "turnover_share_pct": 2.1,
+      "crowding_percentile_3y": 80.8,
+      "ret_5d_pct": -0.96
     },
     "食品饮料": {
       "code": "801120.SI",
-      "turnover_share_pct": 1.86,
-      "crowding_percentile_3y": 46.0,
-      "ret_5d_pct": -2.57
+      "turnover_share_pct": 1.97,
+      "crowding_percentile_3y": 50.1,
+      "ret_5d_pct": -2.56
     },
     "纺织服饰": {
       "code": "801130.SI",
-      "turnover_share_pct": 0.67,
-      "crowding_percentile_3y": 42.8,
-      "ret_5d_pct": 1.18
+      "turnover_share_pct": 0.68,
+      "crowding_percentile_3y": 44.8,
+      "ret_5d_pct": -0.26
     },
     "轻工制造": {
       "code": "801140.SI",
-      "turnover_share_pct": 1.04,
-      "crowding_percentile_3y": 46.3,
-      "ret_5d_pct": 0.85
+      "turnover_share_pct": 1.12,
+      "crowding_percentile_3y": 57.3,
+      "ret_5d_pct": -0.52
     },
     "医药生物": {
       "code": "801150.SI",
-      "turnover_share_pct": 4.52,
-      "crowding_percentile_3y": 22.3,
-      "ret_5d_pct": -0.82
+      "turnover_share_pct": 5.0,
+      "crowding_percentile_3y": 32.8,
+      "ret_5d_pct": -0.61
     },
     "公用事业": {
       "code": "801160.SI",
-      "turnover_share_pct": 2.1,
-      "crowding_percentile_3y": 57.7,
-      "ret_5d_pct": 0.12
+      "turnover_share_pct": 2.4,
+      "crowding_percentile_3y": 72.7,
+      "ret_5d_pct": -0.36
     },
     "交通运输": {
       "code": "801170.SI",
-      "turnover_share_pct": 1.13,
-      "crowding_percentile_3y": 21.4,
-      "ret_5d_pct": -0.59
+      "turnover_share_pct": 1.32,
+      "crowding_percentile_3y": 34.5,
+      "ret_5d_pct": 0.19
     },
     "房地产": {
       "code": "801180.SI",
-      "turnover_share_pct": 0.79,
-      "crowding_percentile_3y": 18.9,
-      "ret_5d_pct": -3.03
+      "turnover_share_pct": 1.02,
+      "crowding_percentile_3y": 38.1,
+      "ret_5d_pct": -3.48
     },
     "商贸零售": {
       "code": "801200.SI",
-      "turnover_share_pct": 0.86,
-      "crowding_percentile_3y": 18.8,
-      "ret_5d_pct": -1.84
+      "turnover_share_pct": 1.0,
+      "crowding_percentile_3y": 27.0,
+      "ret_5d_pct": -2.77
     },
     "社会服务": {
       "code": "801210.SI",
-      "turnover_share_pct": 0.94,
-      "crowding_percentile_3y": 59.8,
-      "ret_5d_pct": -2.81
+      "turnover_share_pct": 0.92,
+      "crowding_percentile_3y": 56.1,
+      "ret_5d_pct": -3.37
     },
     "综合": {
       "code": "801230.SI",
-      "turnover_share_pct": 0.14,
-      "crowding_percentile_3y": 20.4,
-      "ret_5d_pct": 0.39
+      "turnover_share_pct": 0.12,
+      "crowding_percentile_3y": 13.6,
+      "ret_5d_pct": -0.27
     },
     "建筑材料": {
       "code": "801710.SI",
-      "turnover_share_pct": 0.74,
-      "crowding_percentile_3y": 28.4,
-      "ret_5d_pct": -1.24
+      "turnover_share_pct": 0.72,
+      "crowding_percentile_3y": 26.4,
+      "ret_5d_pct": -1.99
     },
     "建筑装饰": {
       "code": "801720.SI",
-      "turnover_share_pct": 1.12,
-      "crowding_percentile_3y": 2.6,
-      "ret_5d_pct": 0.2
+      "turnover_share_pct": 1.19,
+      "crowding_percentile_3y": 8.2,
+      "ret_5d_pct": -0.36
     },
     "电力设备": {
       "code": "801730.SI",
-      "turnover_share_pct": 6.25,
-      "crowding_percentile_3y": 7.0,
-      "ret_5d_pct": 1.29
+      "turnover_share_pct": 6.41,
+      "crowding_percentile_3y": 9.6,
+      "ret_5d_pct": 0.02
     },
     "国防军工": {
       "code": "801740.SI",
-      "turnover_share_pct": 1.88,
-      "crowding_percentile_3y": 1.1,
-      "ret_5d_pct": -2.03
+      "turnover_share_pct": 2.0,
+      "crowding_percentile_3y": 3.6,
+      "ret_5d_pct": -0.7
     },
     "计算机": {
       "code": "801750.SI",
-      "turnover_share_pct": 8.9,
-      "crowding_percentile_3y": 65.8,
-      "ret_5d_pct": -3.4
+      "turnover_share_pct": 8.27,
+      "crowding_percentile_3y": 58.3,
+      "ret_5d_pct": -2.26
     },
     "传媒": {
       "code": "801760.SI",
-      "turnover_share_pct": 2.18,
-      "crowding_percentile_3y": 19.5,
-      "ret_5d_pct": -1.42
+      "turnover_share_pct": 2.34,
+      "crowding_percentile_3y": 26.0,
+      "ret_5d_pct": -3.13
     },
     "通信": {
       "code": "801770.SI",
-      "turnover_share_pct": 8.44,
-      "crowding_percentile_3y": 91.1,
-      "ret_5d_pct": 3.89
+      "turnover_share_pct": 7.8,
+      "crowding_percentile_3y": 84.6,
+      "ret_5d_pct": 3.81
     },
     "银行": {
       "code": "801780.SI",
-      "turnover_share_pct": 2.25,
-      "crowding_percentile_3y": 71.8,
-      "ret_5d_pct": -1.77
+      "turnover_share_pct": 2.14,
+      "crowding_percentile_3y": 67.0,
+      "ret_5d_pct": -1.11
     },
     "非银金融": {
       "code": "801790.SI",
-      "turnover_share_pct": 1.2,
-      "crowding_percentile_3y": 0.1,
-      "ret_5d_pct": -2.0
+      "turnover_share_pct": 1.48,
+      "crowding_percentile_3y": 5.3,
+      "ret_5d_pct": -1.65
     },
     "汽车": {
       "code": "801880.SI",
-      "turnover_share_pct": 4.93,
-      "crowding_percentile_3y": 55.1,
-      "ret_5d_pct": 4.37
+      "turnover_share_pct": 4.94,
+      "crowding_percentile_3y": 55.5,
+      "ret_5d_pct": 2.09
     },
     "机械设备": {
       "code": "801890.SI",
-      "turnover_share_pct": 9.61,
-      "crowding_percentile_3y": 94.7,
-      "ret_5d_pct": 1.42
+      "turnover_share_pct": 9.27,
+      "crowding_percentile_3y": 91.4,
+      "ret_5d_pct": 0.65
     },
     "煤炭": {
       "code": "801950.SI",
-      "turnover_share_pct": 0.58,
-      "crowding_percentile_3y": 37.8,
-      "ret_5d_pct": 1.98
+      "turnover_share_pct": 0.54,
+      "crowding_percentile_3y": 31.7,
+      "ret_5d_pct": 1.73
     },
     "石油石化": {
       "code": "801960.SI",
-      "turnover_share_pct": 0.59,
-      "crowding_percentile_3y": 23.8,
-      "ret_5d_pct": 0.25
+      "turnover_share_pct": 0.67,
+      "crowding_percentile_3y": 36.7,
+      "ret_5d_pct": 1.27
     },
     "环保": {
       "code": "801970.SI",
-      "turnover_share_pct": 0.68,
-      "crowding_percentile_3y": 8.2,
-      "ret_5d_pct": -0.29
+      "turnover_share_pct": 0.75,
+      "crowding_percentile_3y": 22.5,
+      "ret_5d_pct": -0.52
     },
     "美容护理": {
       "code": "801980.SI",
-      "turnover_share_pct": 0.23,
-      "crowding_percentile_3y": 38.4,
-      "ret_5d_pct": -2.0
+      "turnover_share_pct": 0.25,
+      "crowding_percentile_3y": 44.6,
+      "ret_5d_pct": -3.28
     }
   },
   "sw_crowding_history": {
-    "2026-06-18": {
-      "农林牧渔": {
-        "code": "801010.SI",
-        "turnover_share_pct": 0.45,
-        "crowding_percentile_3y": 0.3,
-        "ret_5d_pct": -2.34
-      },
-      "基础化工": {
-        "code": "801030.SI",
-        "turnover_share_pct": 5.41,
-        "crowding_percentile_3y": 80.3,
-        "ret_5d_pct": 3.43
-      },
-      "钢铁": {
-        "code": "801040.SI",
-        "turnover_share_pct": 0.34,
-        "crowding_percentile_3y": 2.2,
-        "ret_5d_pct": 0.86
-      },
-      "有色金属": {
-        "code": "801050.SI",
-        "turnover_share_pct": 7.45,
-        "crowding_percentile_3y": 94.2,
-        "ret_5d_pct": 8.57
-      },
-      "电子": {
-        "code": "801080.SI",
-        "turnover_share_pct": 32.96,
-        "crowding_percentile_3y": 99.9,
-        "ret_5d_pct": 16.2
-      },
-      "家用电器": {
-        "code": "801110.SI",
-        "turnover_share_pct": 0.87,
-        "crowding_percentile_3y": 0.6,
-        "ret_5d_pct": -4.26
-      },
-      "食品饮料": {
-        "code": "801120.SI",
-        "turnover_share_pct": 1.03,
-        "crowding_percentile_3y": 5.0,
-        "ret_5d_pct": -4.47
-      },
-      "纺织服饰": {
-        "code": "801130.SI",
-        "turnover_share_pct": 0.36,
-        "crowding_percentile_3y": 1.0,
-        "ret_5d_pct": 1.17
-      },
-      "轻工制造": {
-        "code": "801140.SI",
-        "turnover_share_pct": 0.68,
-        "crowding_percentile_3y": 0.3,
-        "ret_5d_pct": -0.96
-      },
-      "医药生物": {
-        "code": "801150.SI",
-        "turnover_share_pct": 2.9,
-        "crowding_percentile_3y": 1.5,
-        "ret_5d_pct": 1.03
-      },
-      "公用事业": {
-        "code": "801160.SI",
-        "turnover_share_pct": 2.26,
-        "crowding_percentile_3y": 65.8,
-        "ret_5d_pct": -3.05
-      },
-      "交通运输": {
-        "code": "801170.SI",
-        "turnover_share_pct": 0.78,
-        "crowding_percentile_3y": 0.8,
-        "ret_5d_pct": -0.15
-      },
-      "房地产": {
-        "code": "801180.SI",
-        "turnover_share_pct": 0.67,
-        "crowding_percentile_3y": 1.9,
-        "ret_5d_pct": -0.95
-      },
-      "商贸零售": {
-        "code": "801200.SI",
-        "turnover_share_pct": 0.48,
-        "crowding_percentile_3y": 0.1,
-        "ret_5d_pct": -0.82
-      },
-      "社会服务": {
-        "code": "801210.SI",
-        "turnover_share_pct": 0.32,
-        "crowding_percentile_3y": 0.1,
-        "ret_5d_pct": 1.74
-      },
-      "综合": {
-        "code": "801230.SI",
-        "turnover_share_pct": 0.16,
-        "crowding_percentile_3y": 37.8,
-        "ret_5d_pct": 2.39
-      },
-      "建筑材料": {
-        "code": "801710.SI",
-        "turnover_share_pct": 1.7,
-        "crowding_percentile_3y": 99.2,
-        "ret_5d_pct": 12.28
-      },
-      "建筑装饰": {
-        "code": "801720.SI",
-        "turnover_share_pct": 1.46,
-        "crowding_percentile_3y": 15.9,
-        "ret_5d_pct": 2.55
-      },
-      "电力设备": {
-        "code": "801730.SI",
-        "turnover_share_pct": 8.44,
-        "crowding_percentile_3y": 60.4,
-        "ret_5d_pct": 6.12
-      },
-      "国防军工": {
-        "code": "801740.SI",
-        "turnover_share_pct": 2.74,
-        "crowding_percentile_3y": 30.6,
-        "ret_5d_pct": 5.17
-      },
-      "计算机": {
-        "code": "801750.SI",
-        "turnover_share_pct": 4.14,
-        "crowding_percentile_3y": 0.6,
-        "ret_5d_pct": 5.96
-      },
-      "传媒": {
-        "code": "801760.SI",
-        "turnover_share_pct": 1.39,
-        "crowding_percentile_3y": 0.4,
-        "ret_5d_pct": -0.01
-      },
-      "通信": {
-        "code": "801770.SI",
-        "turnover_share_pct": 7.77,
-        "crowding_percentile_3y": 91.9,
-        "ret_5d_pct": 13.8
-      },
-      "银行": {
-        "code": "801780.SI",
-        "turnover_share_pct": 0.98,
-        "crowding_percentile_3y": 6.3,
-        "ret_5d_pct": -5.25
-      },
-      "非银金融": {
-        "code": "801790.SI",
-        "turnover_share_pct": 1.97,
-        "crowding_percentile_3y": 9.9,
-        "ret_5d_pct": 0.95
-      },
-      "汽车": {
-        "code": "801880.SI",
-        "turnover_share_pct": 2.48,
-        "crowding_percentile_3y": 0.3,
-        "ret_5d_pct": 1.74
-      },
-      "机械设备": {
-        "code": "801890.SI",
-        "turnover_share_pct": 8.18,
-        "crowding_percentile_3y": 82.6,
-        "ret_5d_pct": 9.19
-      },
-      "煤炭": {
-        "code": "801950.SI",
-        "turnover_share_pct": 0.51,
-        "crowding_percentile_3y": 20.8,
-        "ret_5d_pct": -10.4
-      },
-      "石油石化": {
-        "code": "801960.SI",
-        "turnover_share_pct": 0.41,
-        "crowding_percentile_3y": 1.8,
-        "ret_5d_pct": -3.81
-      },
-      "环保": {
-        "code": "801970.SI",
-        "turnover_share_pct": 0.65,
-        "crowding_percentile_3y": 3.6,
-        "ret_5d_pct": 2.22
-      },
-      "美容护理": {
-        "code": "801980.SI",
-        "turnover_share_pct": 0.09,
-        "crowding_percentile_3y": 0.3,
-        "ret_5d_pct": 0.08
-      }
-    },
     "2026-06-26": {
       "农林牧渔": {
         "code": "801010.SI",
@@ -7442,42 +7254,197 @@
         "crowding_percentile_3y": 38.4,
         "ret_5d_pct": -2.0
       }
+    },
+    "2026-12-18": {
+      "农林牧渔": {
+        "code": "801010.SI",
+        "turnover_share_pct": 1.56,
+        "crowding_percentile_3y": 85.8,
+        "ret_5d_pct": -2.84
+      },
+      "基础化工": {
+        "code": "801030.SI",
+        "turnover_share_pct": 3.94,
+        "crowding_percentile_3y": 24.5,
+        "ret_5d_pct": 0.03
+      },
+      "钢铁": {
+        "code": "801040.SI",
+        "turnover_share_pct": 0.36,
+        "crowding_percentile_3y": 13.6,
+        "ret_5d_pct": -0.51
+      },
+      "有色金属": {
+        "code": "801050.SI",
+        "turnover_share_pct": 3.48,
+        "crowding_percentile_3y": 20.0,
+        "ret_5d_pct": 1.22
+      },
+      "电子": {
+        "code": "801080.SI",
+        "turnover_share_pct": 24.23,
+        "crowding_percentile_3y": 82.6,
+        "ret_5d_pct": 0.73
+      },
+      "家用电器": {
+        "code": "801110.SI",
+        "turnover_share_pct": 2.1,
+        "crowding_percentile_3y": 80.8,
+        "ret_5d_pct": -0.96
+      },
+      "食品饮料": {
+        "code": "801120.SI",
+        "turnover_share_pct": 1.97,
+        "crowding_percentile_3y": 50.1,
+        "ret_5d_pct": -2.56
+      },
+      "纺织服饰": {
+        "code": "801130.SI",
+        "turnover_share_pct": 0.68,
+        "crowding_percentile_3y": 44.8,
+        "ret_5d_pct": -0.26
+      },
+      "轻工制造": {
+        "code": "801140.SI",
+        "turnover_share_pct": 1.12,
+        "crowding_percentile_3y": 57.3,
+        "ret_5d_pct": -0.52
+      },
+      "医药生物": {
+        "code": "801150.SI",
+        "turnover_share_pct": 5.0,
+        "crowding_percentile_3y": 32.8,
+        "ret_5d_pct": -0.61
+      },
+      "公用事业": {
+        "code": "801160.SI",
+        "turnover_share_pct": 2.4,
+        "crowding_percentile_3y": 72.7,
+        "ret_5d_pct": -0.36
+      },
+      "交通运输": {
+        "code": "801170.SI",
+        "turnover_share_pct": 1.32,
+        "crowding_percentile_3y": 34.5,
+        "ret_5d_pct": 0.19
+      },
+      "房地产": {
+        "code": "801180.SI",
+        "turnover_share_pct": 1.02,
+        "crowding_percentile_3y": 38.1,
+        "ret_5d_pct": -3.48
+      },
+      "商贸零售": {
+        "code": "801200.SI",
+        "turnover_share_pct": 1.0,
+        "crowding_percentile_3y": 27.0,
+        "ret_5d_pct": -2.77
+      },
+      "社会服务": {
+        "code": "801210.SI",
+        "turnover_share_pct": 0.92,
+        "crowding_percentile_3y": 56.1,
+        "ret_5d_pct": -3.37
+      },
+      "综合": {
+        "code": "801230.SI",
+        "turnover_share_pct": 0.12,
+        "crowding_percentile_3y": 13.6,
+        "ret_5d_pct": -0.27
+      },
+      "建筑材料": {
+        "code": "801710.SI",
+        "turnover_share_pct": 0.72,
+        "crowding_percentile_3y": 26.4,
+        "ret_5d_pct": -1.99
+      },
+      "建筑装饰": {
+        "code": "801720.SI",
+        "turnover_share_pct": 1.19,
+        "crowding_percentile_3y": 8.2,
+        "ret_5d_pct": -0.36
+      },
+      "电力设备": {
+        "code": "801730.SI",
+        "turnover_share_pct": 6.41,
+        "crowding_percentile_3y": 9.6,
+        "ret_5d_pct": 0.02
+      },
+      "国防军工": {
+        "code": "801740.SI",
+        "turnover_share_pct": 2.0,
+        "crowding_percentile_3y": 3.6,
+        "ret_5d_pct": -0.7
+      },
+      "计算机": {
+        "code": "801750.SI",
+        "turnover_share_pct": 8.27,
+        "crowding_percentile_3y": 58.3,
+        "ret_5d_pct": -2.26
+      },
+      "传媒": {
+        "code": "801760.SI",
+        "turnover_share_pct": 2.34,
+        "crowding_percentile_3y": 26.0,
+        "ret_5d_pct": -3.13
+      },
+      "通信": {
+        "code": "801770.SI",
+        "turnover_share_pct": 7.8,
+        "crowding_percentile_3y": 84.6,
+        "ret_5d_pct": 3.81
+      },
+      "银行": {
+        "code": "801780.SI",
+        "turnover_share_pct": 2.14,
+        "crowding_percentile_3y": 67.0,
+        "ret_5d_pct": -1.11
+      },
+      "非银金融": {
+        "code": "801790.SI",
+        "turnover_share_pct": 1.48,
+        "crowding_percentile_3y": 5.3,
+        "ret_5d_pct": -1.65
+      },
+      "汽车": {
+        "code": "801880.SI",
+        "turnover_share_pct": 4.94,
+        "crowding_percentile_3y": 55.5,
+        "ret_5d_pct": 2.09
+      },
+      "机械设备": {
+        "code": "801890.SI",
+        "turnover_share_pct": 9.27,
+        "crowding_percentile_3y": 91.4,
+        "ret_5d_pct": 0.65
+      },
+      "煤炭": {
+        "code": "801950.SI",
+        "turnover_share_pct": 0.54,
+        "crowding_percentile_3y": 31.7,
+        "ret_5d_pct": 1.73
+      },
+      "石油石化": {
+        "code": "801960.SI",
+        "turnover_share_pct": 0.67,
+        "crowding_percentile_3y": 36.7,
+        "ret_5d_pct": 1.27
+      },
+      "环保": {
+        "code": "801970.SI",
+        "turnover_share_pct": 0.75,
+        "crowding_percentile_3y": 22.5,
+        "ret_5d_pct": -0.52
+      },
+      "美容护理": {
+        "code": "801980.SI",
+        "turnover_share_pct": 0.25,
+        "crowding_percentile_3y": 44.6,
+        "ret_5d_pct": -3.28
+      }
     }
   },
   "sw_daily_closes": {
-    "2026-09-09": {
-      "农林牧渔": 2798.75,
-      "基础化工": 4425.73,
-      "钢铁": 2244.6,
-      "有色金属": 8506.11,
-      "电子": 8540.77,
-      "家用电器": 8660.72,
-      "食品饮料": 13914.44,
-      "纺织服饰": 1558.04,
-      "轻工制造": 2126.57,
-      "医药生物": 7726.87,
-      "公用事业": 2488.0,
-      "交通运输": 2129.43,
-      "房地产": 1904.72,
-      "商贸零售": 1891.23,
-      "社会服务": 7688.93,
-      "综合": 4345.58,
-      "建筑材料": 5918.37,
-      "建筑装饰": 1981.07,
-      "电力设备": 8800.52,
-      "国防军工": 1711.33,
-      "计算机": 4363.51,
-      "传媒": 701.48,
-      "通信": 7316.78,
-      "银行": 4160.84,
-      "非银金融": 1774.2,
-      "汽车": 6448.68,
-      "机械设备": 2236.2,
-      "煤炭": 3461.37,
-      "石油石化": 2871.46,
-      "环保": 1940.5,
-      "美容护理": 3505.83
-    },
     "2026-09-10": {
       "农林牧渔": 2711.65,
       "基础化工": 4345.69,
@@ -9424,6 +9391,39 @@
       "石油石化": 2529.33,
       "环保": 1553.25,
       "美容护理": 3144.02
+    },
+    "2026-12-18": {
+      "农林牧渔": 2504.55,
+      "基础化工": 3552.75,
+      "钢铁": 1887.04,
+      "有色金属": 6121.5,
+      "电子": 6424.47,
+      "家用电器": 8983.2,
+      "食品饮料": 15421.94,
+      "纺织服饰": 1462.06,
+      "轻工制造": 1853.72,
+      "医药生物": 7217.34,
+      "公用事业": 2386.37,
+      "交通运输": 2070.52,
+      "房地产": 1594.55,
+      "商贸零售": 1623.48,
+      "社会服务": 6786.94,
+      "综合": 3172.52,
+      "建筑材料": 4691.48,
+      "建筑装饰": 1704.0,
+      "电力设备": 6620.38,
+      "国防军工": 1388.21,
+      "计算机": 3950.28,
+      "传媒": 610.42,
+      "通信": 4574.1,
+      "银行": 4384.16,
+      "非银金融": 1594.72,
+      "汽车": 5742.02,
+      "机械设备": 1787.77,
+      "煤炭": 3295.61,
+      "石油石化": 2547.47,
+      "环保": 1551.19,
+      "美容护理": 3130.4
     }
   }
 }
