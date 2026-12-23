@@ -923,5 +923,42 @@
       }
     ],
     "emergent_narratives": []
+  },
+  "020aea580253a596286d": {
+    "executive_clash_summary": "本周争的不是ETF能否托底，而是存量反弹能否变成增量行情。多方押注人民币升值放缓带来出海盈利修复，低利率引导资金增配红利；谨慎派认为，成交缩量、美元偏强叠加AI算力链盈利增速放缓，科技反弹仍更像超跌修复。",
+    "core_vs_all_divergence_note": "全市场5/7结构偏多，核心却有2/3偏防御，且两池均无人积极进攻。国泰海通从做收官脉冲转为等催化，中信维持防守：反弹可做轮动，尚不足以追指数。",
+    "verified_shifts": [
+      {
+        "broker": "中信证券",
+        "is_genuine_shift": false,
+        "buy_side_interpretation": "增配港股高股息是防守底仓内部调整，人民币预期修正与AI再加速仍是右侧观察条件，不代表已转向进攻。"
+      },
+      {
+        "broker": "国泰海通证券",
+        "is_genuine_shift": true,
+        "buy_side_interpretation": "从主动做收官脉冲转为等待新催化，变的是交易时点，而非蓝筹与国产科技双主线。操作上收敛追涨，不能解读为全面减仓。"
+      },
+      {
+        "broker": "中信建投证券",
+        "is_genuine_shift": true,
+        "buy_side_interpretation": "由反弹待验证转为确认中期底部、预判跨年行情展开，方向判断已上修。短期仍以红利打底，进攻仓宜待成交回升后分步加，不宜直接抬高总仓位。"
+      },
+      {
+        "broker": "招商证券",
+        "is_genuine_shift": false,
+        "buy_side_interpretation": "红利底仓与结构偏多立场未变；通信、小盘成长的超跌修复替代原先的景气与政策弹性线索，是进攻仓换方向，不是提高风险预算。"
+      }
+    ],
+    "emergent_narratives": [
+      {
+        "cluster_title": "稳定红利：自由现金流覆盖分红与长债利差",
+        "sw_sectors": [],
+        "supporting_brokers": [
+          "国泰海通证券",
+          "国联民生证券"
+        ],
+        "alpha_rationale": "筛选自由现金流能覆盖分红、股息率较长债收益率仍有吸引力的标的。若上涨只靠资金抱团、分红预期未改善且利差持续收窄，则不追涨。"
+      }
+    ]
   }
 }
